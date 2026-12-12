@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SHOHIN MAGAZIN — 3D Supermarket</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:Inter,system-ui,Arial;color:#fff}#view{position:fixed;inset:0}canvas{display:block}
+#top{position:fixed;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:8px}.brand,.pill,.panel{background:#101820d9;border:1px solid #ffffff25;backdrop-filter:blur(12px);border-radius:14px;box-shadow:0 8px 28px #0005}.brand{padding:10px 14px;font-weight:900;letter-spacing:1.5px}.brand small{display:block;font-size:9px;color:#8bd5b5;letter-spacing:2px}.pill{padding:10px 13px;font-size:12px;pointer-events:auto}
+#hint{position:fixed;top:76px;left:50%;transform:translateX(-50%);padding:9px 13px;border-radius:20px;background:#0d1723c9;border:1px solid #ffffff22;font-size:12px;color:#e5f5ef;white-space:nowrap;pointer-events:none}
+#bottom{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:10px;pointer-events:none}
+#move{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:44px 44px;gap:5px;pointer-events:auto}
+.ctrl,.action{border:1px solid #ffffff35;background:#101820d9;color:white;border-radius:13px;font-size:19px;backdrop-filter:blur(10px);touch-action:none}
+.ctrl:active,.action:active{background:#238b65}
+#move .up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
+.actions{display:flex;gap:7px;pointer-events:auto}.action{padding:12px 13px;font-size:12px;font-weight:700}
+#cart{position:fixed;right:12px;top:68px;width:min(290px,78vw);padding:14px;display:none;background:#101820ed;border:1px solid #ffffff2b;border-radius:16px;backdrop-filter:blur(16px);max-height:55vh;overflow:auto}
+#cart h3{margin:0 0 10px;font-size:15px}#items{font-size:12px;color:#dce9e4;line-height:1.8}.total{font-weight:800;color:#8fe0b9;margin-top:8px}
+#door{position:fixed;inset:0;background:linear-gradient(#07111acc,#07111aee);display:flex;align-items:center;justify-content:center;z-index:4;padding:24px;text-align:center}
+#door .welcome{max-width:390px}#door h1{font-size:clamp(32px,9vw,54px);line-height:1;margin:0 0 12px;letter-spacing:-2px}#door p{color:#c0d0ca;line-height:1.6;font-size:14px}#enter{border:0;border-radius:14px;padding:16px 25px;background:#28a879;color:#06170f;font-size:15px;font-weight:900;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#10241ddd;padding:10px 14px;border-radius:12px;font-size:12px;opacity:0;transition:.2s;pointer-events:none}
+@media(min-width:700px){#move{grid-template-columns:56px 56px 56px;grid-template-rows:50px 50px}.ctrl{font-size:22px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="top"><div class="brand">SHOHIN <small>3D SUPERMARKET</small></div><div class="pill" id="cartButton">🛒 Корзина <b id="count">0</b></div></div>
+<div id="hint">Нажми «ВОЙТИ», затем осматривай магазин пальцем</div>
+<div id="cart"><h3>🛒 Моя корзина</h3><div id="items">Пока пусто</div><div class="total" id="total"></div></div>
+<div id="bottom"><div id="move"><button class="ctrl up" data-move="forward">▲</button><button class="ctrl left" data-move="left">◀</button><button class="ctrl down" data-move="back">▼</button><button class="ctrl right" data-move="right">▶</button></div><div class="actions"><button class="action" id="look">360° ОБЗОР</button><button class="action" id="catalog">ОТДЕЛЫ</button></div></div>
+<div id="toast"></div>
+<div id="door"><div class="welcome"><div style="font-size:42px;margin-bottom:12px">🏬</div><h1>SHOHIN<br>MAGAZIN</h1><p>Добро пожаловать! Исследуй виртуальный супермаркет, осматривай полки и добавляй товары в корзину.</p><button id="enter">ВОЙТИ В МАГАЗИН →</button></div></div>
+<script type="module">
+import * as THREE from 'three';
+const root=document.querySelector('#view'), scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4d0);scene.fog=new THREE.Fog(0x9bc4d0,22,55);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,100);camera.position.set(0,1.65,8);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xeaf7ff,0x6d6552,2));
+const sun=new THREE.DirectionalLight(0xfff0d5,2.5);sun.position.set(-5,10,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const floorMat=mat(0xd6d1c5), wallMat=mat(0xe9e6dc), dark=mat(0x28363a), metal=mat(0x78878a,.35,.65), wood=mat(0x9b7047), green=mat(0x2e8b57), red=mat(0xd84b38), yellow=mat(0xf1c64d), blue=mat(0x377db6);
+function box(parent,x,y,z,w,h,d,material,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o}
+box(scene,0,-.14,0,24,.25,30,floorMat,false);
+box(scene,0,4.2,-15,24,8,.35,wallMat);box(scene,-12,4.2,0,.35,8,30,wallMat);box(scene,12,4.2,0,.35,8,30,wallMat);
+box(scene,0,8.25,0,24,.3,30,mat(0xf8f7f1),false);
+for(let x=-9;x<=9;x+=6){const l=new THREE.Mesh(new THREE.BoxGeometry(4,.08,.35),new THREE.MeshBasicMaterial({color:0xfff4cf}));l.position.set(x,7.95,-1);scene.add(l)}
+// Entrance frame and glass doors
+const glass=new THREE.MeshPhysicalMaterial({color:0x9dd5e8,transparent:true,opacity:.23,roughness:.08,metalness:.15});
+box(scene,-2.1,1.6,14.8,.18,3.2,.22,metal);box(scene,2.1,1.6,14.8,.18,3.2,.22,metal);box(scene,0,3.15,14.8,4.3,.18,.22,metal);
+const doorL=box(scene,-1,1.5,14.7,1.9,2.9,.07,glass,false),doorR=box(scene,1,1.5,14.7,1.9,2.9,.07,glass,false);
+function label(text,x,y,z,color='#17332b'){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#fffdf4';g.fillRect(0,0,512,128);g.fillStyle=color;g.font='bold 54px Arial';g.textAlign='center';g.fillText(text,256,82);const t=new THREE.CanvasTexture(c);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(3.1,.78),new THREE.MeshBasicMaterial({map:t}));mesh.position.set(x,y,z);scene.add(mesh)}
+label('FRESH FOOD',-8,6.5,-14.78);label('DRINKS',0,6.5,-14.78);label('SNACKS',8,6.5,-14.78);
+const products=[];const productMats=[green,red,yellow,blue,mat(0xd9d1bd),mat(0x8c4e35),mat(0xc7d8dc)];
+function shelf(x,z,section){const grp=new THREE.Group();grp.position.set(x,0,z);scene.add(grp);
+box(grp,0,1.15,0,3.6,2.3,1.05,wood);box(grp,0,2.34,0,3.75,.12,1.16,metal);
+for(let y=.55;y<=1.85;y+=.65){box(grp,0,y,.05,3.55,.09,1.1,mat(0xf0eee7));}
+for(let row=0;row<3;row++)for(let col=0;col<7;col++){const pm=productMats[(row*3+col+section)%productMats.length];const p=box(grp,-1.48+col*.49,.78+row*.65,.02,.34,.43,.42,pm);p.userData={name:['Яблочный сок','Печенье','Молоко','Кофе','Крупа','Шоколад','Вода'][((row+col+section)%7)],price:[12,8,10,24,15,7,5][((row+col+section)%7)]};products.push(p)}
+}
+shelf(-7,-7,0);shelf(-2,-7,1);shelf(3,-7,2);shelf(8,-7,3);
+shelf(-7,-1,2);shelf(-2,-1,3);shelf(3,-1,0);shelf(8,-1,1);
+shelf(-7,5,1);shelf(-2,5,2);shelf(3,5,3);shelf(8,5,0);
+for(const x of [-10,-4,2,8]){box(scene,x,.15,11,1.4,.3,.6,metal);box(scene,x,1.7,10.7,.12,3.1,.12,metal);box(scene,x+1.3,1.7,10.7,.12,3.1,.12,metal)}
+// checkout counters
+for(let x of [-4,4]){box(scene,x,.6,12,2.4,1.2,1.2,mat(0x315b50));box(scene,x,.08,11.3,2.8,.12,2,metal)}
+// decorative plants
+for(const x of [-10,10]){box(scene,x,.35,8,.8,.7,.8,mat(0x9a7048));for(let i=0;i<5;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.23,1.3,5),green);leaf.position.set(x+(Math.random()-.5)*.5,1.25,8+(Math.random()-.5)*.5);scene.add(leaf)}}
+let entered=false, yaw=0,pitch=0,move={forward:false,back:false,left:false,right:false},cart=[],touch=null,dragging=false;
+function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,1800)}
+function updateCamera(){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
+document.querySelector('#enter').onclick=()=>{entered=true;document.querySelector('#door').style.display='none';doorL.position.x=-2.1;doorR.position.x=2.1;toast('Вы внутри! Нажми на товар, чтобы добавить его в корзину.')};
+document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();move[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>move[k]=false))});
+renderer.domElement.addEventListener('pointerdown',e=>{if(!entered)return;dragging=true;touch={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!dragging||!touch)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;yaw-=dx*.005;pitch=Math.max(-1.05,Math.min(1.05,pitch-dy*.004));touch={x:e.clientX,y:e.clientY};updateCamera()});
+renderer.domElement.addEventListener('pointerup',e=>{dragging=false;touch=null;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1),camera);const hit=ray.intersectObjects(products)[0];if(hit){cart.push(hit.object.userData);renderCart();toast('Добавлено: '+hit.object.userData.name)}});
+function renderCart(){document.querySelector('#count').textContent=cart.length;document.querySelector('#items').innerHTML=cart.length?cart.map(p=>p.name+' — '+p.price+' сомони').join('<br>'):'Пока пусто';document.querySelector('#total').textContent=cart.length?'Итого: '+cart.reduce((s,p)=>s+p.price,0)+' сомони':''}
+document.querySelector('#cartButton').onclick=()=>{const el=document.querySelector('#cart');el.style.display=el.style.display==='block'?'none':'block'};
+document.querySelector('#look').onclick=()=>{yaw=0;pitch=0;updateCamera();toast('Обзор 360°: проведи пальцем по экрану')};
+document.querySelector('#catalog').onclick=()=>toast('Отделы: свежие продукты • напитки • снеки');
+function animate(){requestAnimationFrame(animate);if(entered){const speed=.085;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const side=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));if(move.forward)camera.position.addScaledVector(forward,speed);if(move.back)camera.position.addScaledVector(forward,-speed);if(move.left)camera.position.addScaledVector(side,-speed);if(move.right)camera.position.addScaledVector(side,speed);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-10.8,10.8);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-13.5,14.1);camera.position.y=1.65;}renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
