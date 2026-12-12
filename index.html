@@ -1,81 +1,118 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SHOHIN MAGAZIN — 3D Supermarket</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101b25"><title>SHOHIN CITY — Open World</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:Inter,system-ui,Arial;color:#fff}#view{position:fixed;inset:0}canvas{display:block}
-#top{position:fixed;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:8px}.brand,.pill,.panel{background:#101820d9;border:1px solid #ffffff25;backdrop-filter:blur(12px);border-radius:14px;box-shadow:0 8px 28px #0005}.brand{padding:10px 14px;font-weight:900;letter-spacing:1.5px}.brand small{display:block;font-size:9px;color:#8bd5b5;letter-spacing:2px}.pill{padding:10px 13px;font-size:12px;pointer-events:auto}
-#hint{position:fixed;top:76px;left:50%;transform:translateX(-50%);padding:9px 13px;border-radius:20px;background:#0d1723c9;border:1px solid #ffffff22;font-size:12px;color:#e5f5ef;white-space:nowrap;pointer-events:none}
-#bottom{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:10px;pointer-events:none}
-#move{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:44px 44px;gap:5px;pointer-events:auto}
-.ctrl,.action{border:1px solid #ffffff35;background:#101820d9;color:white;border-radius:13px;font-size:19px;backdrop-filter:blur(10px);touch-action:none}
-.ctrl:active,.action:active{background:#238b65}
-#move .up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
-.actions{display:flex;gap:7px;pointer-events:auto}.action{padding:12px 13px;font-size:12px;font-weight:700}
-#cart{position:fixed;right:12px;top:68px;width:min(290px,78vw);padding:14px;display:none;background:#101820ed;border:1px solid #ffffff2b;border-radius:16px;backdrop-filter:blur(16px);max-height:55vh;overflow:auto}
-#cart h3{margin:0 0 10px;font-size:15px}#items{font-size:12px;color:#dce9e4;line-height:1.8}.total{font-weight:800;color:#8fe0b9;margin-top:8px}
-#door{position:fixed;inset:0;background:linear-gradient(#07111acc,#07111aee);display:flex;align-items:center;justify-content:center;z-index:4;padding:24px;text-align:center}
-#door .welcome{max-width:390px}#door h1{font-size:clamp(32px,9vw,54px);line-height:1;margin:0 0 12px;letter-spacing:-2px}#door p{color:#c0d0ca;line-height:1.6;font-size:14px}#enter{border:0;border-radius:14px;padding:16px 25px;background:#28a879;color:#06170f;font-size:15px;font-weight:900;margin-top:12px}
-#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#10241ddd;padding:10px 14px;border-radius:12px;font-size:12px;opacity:0;transition:.2s;pointer-events:none}
-@media(min-width:700px){#move{grid-template-columns:56px 56px 56px;grid-template-rows:50px 50px}.ctrl{font-size:22px}}
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8eb5c2;color:#fff;font-family:Inter,system-ui,Arial,sans-serif;touch-action:none}#world{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;z-index:2;pointer-events:none}.glass{background:#101b25d9;border:1px solid #ffffff25;box-shadow:0 8px 26px #0004;backdrop-filter:blur(12px);border-radius:15px}
+#header{top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}#logo{padding:9px 13px;font-weight:950;letter-spacing:1.5px;font-size:15px}#logo small{display:block;font-size:9px;color:#85d6b2;letter-spacing:2px}#stats{padding:9px 12px;font-size:11px;color:#d6e8e1}
+#help{top:75px;left:50%;transform:translateX(-50%);padding:8px 12px;font-size:11px;white-space:nowrap;color:#e7f1ee}
+#controls{bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:8px;pointer-events:none}
+#pad{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:44px 44px;gap:4px;pointer-events:auto}.key,.tool{border:1px solid #ffffff38;background:#101b25dc;color:white;border-radius:13px;font-weight:800;touch-action:none;backdrop-filter:blur(10px)}.key{font-size:20px}.key:active,.tool:active{background:#238b65}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
+#tools{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:end}.tool{padding:12px 10px;font-size:11px}
+#intro{position:fixed;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;background:linear-gradient(145deg,#0a1821ee,#102d37eF)}#intro .card{max-width:420px;padding:30px 24px;border:1px solid #ffffff22;border-radius:24px;background:#172832cc;box-shadow:0 20px 70px #0007}#intro .cityicon{font-size:52px}#intro h1{font-size:clamp(36px,10vw,58px);letter-spacing:-2px;line-height:.95;margin:14px 0}#intro p{color:#c4d5d2;font-size:14px;line-height:1.6}#start{border:0;background:#48d19a;color:#062016;font-size:15px;font-weight:950;border-radius:14px;padding:16px 25px;margin-top:10px}
+#toast{position:fixed;z-index:4;bottom:115px;left:50%;transform:translateX(-50%);padding:10px 14px;border-radius:12px;background:#10221fe8;border:1px solid #ffffff22;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#map{position:fixed;z-index:2;right:12px;top:68px;width:112px;height:112px;border-radius:14px;border:1px solid #ffffff40;background:#14251fdd;display:none}
+@media(min-width:700px){#pad{grid-template-columns:58px 58px 58px;grid-template-rows:52px 52px}.key{font-size:23px}#map{width:150px;height:150px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
 </head>
 <body>
-<div id="view"></div>
-<div id="top"><div class="brand">SHOHIN <small>3D SUPERMARKET</small></div><div class="pill" id="cartButton">🛒 Корзина <b id="count">0</b></div></div>
-<div id="hint">Нажми «ВОЙТИ», затем осматривай магазин пальцем</div>
-<div id="cart"><h3>🛒 Моя корзина</h3><div id="items">Пока пусто</div><div class="total" id="total"></div></div>
-<div id="bottom"><div id="move"><button class="ctrl up" data-move="forward">▲</button><button class="ctrl left" data-move="left">◀</button><button class="ctrl down" data-move="back">▼</button><button class="ctrl right" data-move="right">▶</button></div><div class="actions"><button class="action" id="look">360° ОБЗОР</button><button class="action" id="catalog">ОТДЕЛЫ</button></div></div>
+<div id="world"></div>
+<div id="header" class="hud"><div id="logo" class="glass">SHOHIN <small>OPEN WORLD CITY</small></div><div id="stats" class="glass">CITY BUILD 01 · THREE r187</div></div>
+<div id="help" class="hud glass">Проводи пальцем по экрану — осмотр 360°</div>
+<canvas id="map" width="220" height="220"></canvas>
+<div id="controls" class="hud"><div id="pad"><button class="key up" data-key="f">▲</button><button class="key left" data-key="l">◀</button><button class="key down" data-key="b">▼</button><button class="key right" data-key="r">▶</button></div><div id="tools"><button class="tool" id="mapBtn">КАРТА</button><button class="tool" id="dayBtn">☀ ДЕНЬ</button><button class="tool" id="homeBtn">↺ СТАРТ</button></div></div>
 <div id="toast"></div>
-<div id="door"><div class="welcome"><div style="font-size:42px;margin-bottom:12px">🏬</div><h1>SHOHIN<br>MAGAZIN</h1><p>Добро пожаловать! Исследуй виртуальный супермаркет, осматривай полки и добавляй товары в корзину.</p><button id="enter">ВОЙТИ В МАГАЗИН →</button></div></div>
+<div id="intro"><div class="card"><div class="cityicon">🌇</div><h1>SHOHIN<br>CITY</h1><p>Открытый 3D-город. Исследуй улицы, парки, здания и площади. Город создан процедурно — это первая игровая зона.</p><p style="font-size:12px;color:#8bd7b7">THREE.JS r187 · MOBILE READY</p><button id="start">ВОЙТИ В ГОРОД →</button></div></div>
 <script type="module">
 import * as THREE from 'three';
-const root=document.querySelector('#view'), scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4d0);scene.fog=new THREE.Fog(0x9bc4d0,22,55);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,100);camera.position.set(0,1.65,8);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xeaf7ff,0x6d6552,2));
-const sun=new THREE.DirectionalLight(0xfff0d5,2.5);sun.position.set(-5,10,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const floorMat=mat(0xd6d1c5), wallMat=mat(0xe9e6dc), dark=mat(0x28363a), metal=mat(0x78878a,.35,.65), wood=mat(0x9b7047), green=mat(0x2e8b57), red=mat(0xd84b38), yellow=mat(0xf1c64d), blue=mat(0x377db6);
-function box(parent,x,y,z,w,h,d,material,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o}
-box(scene,0,-.14,0,24,.25,30,floorMat,false);
-box(scene,0,4.2,-15,24,8,.35,wallMat);box(scene,-12,4.2,0,.35,8,30,wallMat);box(scene,12,4.2,0,.35,8,30,wallMat);
-box(scene,0,8.25,0,24,.3,30,mat(0xf8f7f1),false);
-for(let x=-9;x<=9;x+=6){const l=new THREE.Mesh(new THREE.BoxGeometry(4,.08,.35),new THREE.MeshBasicMaterial({color:0xfff4cf}));l.position.set(x,7.95,-1);scene.add(l)}
-// Entrance frame and glass doors
-const glass=new THREE.MeshPhysicalMaterial({color:0x9dd5e8,transparent:true,opacity:.23,roughness:.08,metalness:.15});
-box(scene,-2.1,1.6,14.8,.18,3.2,.22,metal);box(scene,2.1,1.6,14.8,.18,3.2,.22,metal);box(scene,0,3.15,14.8,4.3,.18,.22,metal);
-const doorL=box(scene,-1,1.5,14.7,1.9,2.9,.07,glass,false),doorR=box(scene,1,1.5,14.7,1.9,2.9,.07,glass,false);
-function label(text,x,y,z,color='#17332b'){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#fffdf4';g.fillRect(0,0,512,128);g.fillStyle=color;g.font='bold 54px Arial';g.textAlign='center';g.fillText(text,256,82);const t=new THREE.CanvasTexture(c);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(3.1,.78),new THREE.MeshBasicMaterial({map:t}));mesh.position.set(x,y,z);scene.add(mesh)}
-label('FRESH FOOD',-8,6.5,-14.78);label('DRINKS',0,6.5,-14.78);label('SNACKS',8,6.5,-14.78);
-const products=[];const productMats=[green,red,yellow,blue,mat(0xd9d1bd),mat(0x8c4e35),mat(0xc7d8dc)];
-function shelf(x,z,section){const grp=new THREE.Group();grp.position.set(x,0,z);scene.add(grp);
-box(grp,0,1.15,0,3.6,2.3,1.05,wood);box(grp,0,2.34,0,3.75,.12,1.16,metal);
-for(let y=.55;y<=1.85;y+=.65){box(grp,0,y,.05,3.55,.09,1.1,mat(0xf0eee7));}
-for(let row=0;row<3;row++)for(let col=0;col<7;col++){const pm=productMats[(row*3+col+section)%productMats.length];const p=box(grp,-1.48+col*.49,.78+row*.65,.02,.34,.43,.42,pm);p.userData={name:['Яблочный сок','Печенье','Молоко','Кофе','Крупа','Шоколад','Вода'][((row+col+section)%7)],price:[12,8,10,24,15,7,5][((row+col+section)%7)]};products.push(p)}
+const mount=document.querySelector('#world');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc5d5);scene.fog=new THREE.Fog(0x9bc5d5,95,230);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,420);camera.position.set(0,1.72,34);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
+const hemi=new THREE.HemisphereLight(0xe9f7ff,0x59624e,1.8);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe4b5,2.25);sun.position.set(-65,100,55);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-125;sun.shadow.camera.right=125;sun.shadow.camera.top=125;sun.shadow.camera.bottom=-125;scene.add(sun);
+const M=(c,r=.85,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:metal});
+const asphalt=M(0x343b40),concrete=M(0xb9b9ad),grass=M(0x63834d),curb=M(0x777e7d),glass=M(0x75a8b9,.25,.3),windowLit=new THREE.MeshStandardMaterial({color:0xffd995,emissive:0x60401a,emissiveIntensity:.25,roughness:.3}),trunk=M(0x6d4b32),leaf=M(0x39754b),white=M(0xe9e5d9),yellow=M(0xe7bd55);
+const boxGeo=new THREE.BoxGeometry(1,1,1);
+function cube(x,y,z,w,h,d,material,shadow=true){const o=new THREE.Mesh(boxGeo,material);o.position.set(x,y,z);o.scale.set(w,h,d);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
+cube(0,-.55,0,250,1,250,grass,false);
+const roadLines=[-100,-60,-20,20,60,100];
+for(const p of roadLines){cube(p,.015,0,13,.08,230,asphalt,false);cube(0,.016,p,230,.08,13,asphalt,false);
+for(const side of [-1,1]){cube(p+side*7.2,.08,0,1.1,.18,230,curb,false);cube(0,.08,p+side*7.2,230,.18,1.1,curb,false);}
+for(let v=-108;v<=108;v+=13){cube(p,.065,v, .13,.025,4.2,yellow,false);cube(v,.065,p,4.2,.025,.13,yellow,false)}
 }
-shelf(-7,-7,0);shelf(-2,-7,1);shelf(3,-7,2);shelf(8,-7,3);
-shelf(-7,-1,2);shelf(-2,-1,3);shelf(3,-1,0);shelf(8,-1,1);
-shelf(-7,5,1);shelf(-2,5,2);shelf(3,5,3);shelf(8,5,0);
-for(const x of [-10,-4,2,8]){box(scene,x,.15,11,1.4,.3,.6,metal);box(scene,x,1.7,10.7,.12,3.1,.12,metal);box(scene,x+1.3,1.7,10.7,.12,3.1,.12,metal)}
-// checkout counters
-for(let x of [-4,4]){box(scene,x,.6,12,2.4,1.2,1.2,mat(0x315b50));box(scene,x,.08,11.3,2.8,.12,2,metal)}
-// decorative plants
-for(const x of [-10,10]){box(scene,x,.35,8,.8,.7,.8,mat(0x9a7048));for(let i=0;i<5;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.23,1.3,5),green);leaf.position.set(x+(Math.random()-.5)*.5,1.25,8+(Math.random()-.5)*.5);scene.add(leaf)}}
-let entered=false, yaw=0,pitch=0,move={forward:false,back:false,left:false,right:false},cart=[],touch=null,dragging=false;
-function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,1800)}
-function updateCamera(){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
-document.querySelector('#enter').onclick=()=>{entered=true;document.querySelector('#door').style.display='none';doorL.position.x=-2.1;doorR.position.x=2.1;toast('Вы внутри! Нажми на товар, чтобы добавить его в корзину.')};
-document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();move[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>move[k]=false))});
-renderer.domElement.addEventListener('pointerdown',e=>{if(!entered)return;dragging=true;touch={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});
-renderer.domElement.addEventListener('pointermove',e=>{if(!dragging||!touch)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;yaw-=dx*.005;pitch=Math.max(-1.05,Math.min(1.05,pitch-dy*.004));touch={x:e.clientX,y:e.clientY};updateCamera()});
-renderer.domElement.addEventListener('pointerup',e=>{dragging=false;touch=null;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1),camera);const hit=ray.intersectObjects(products)[0];if(hit){cart.push(hit.object.userData);renderCart();toast('Добавлено: '+hit.object.userData.name)}});
-function renderCart(){document.querySelector('#count').textContent=cart.length;document.querySelector('#items').innerHTML=cart.length?cart.map(p=>p.name+' — '+p.price+' сомони').join('<br>'):'Пока пусто';document.querySelector('#total').textContent=cart.length?'Итого: '+cart.reduce((s,p)=>s+p.price,0)+' сомони':''}
-document.querySelector('#cartButton').onclick=()=>{const el=document.querySelector('#cart');el.style.display=el.style.display==='block'?'none':'block'};
-document.querySelector('#look').onclick=()=>{yaw=0;pitch=0;updateCamera();toast('Обзор 360°: проведи пальцем по экрану')};
-document.querySelector('#catalog').onclick=()=>toast('Отделы: свежие продукты • напитки • снеки');
-function animate(){requestAnimationFrame(animate);if(entered){const speed=.085;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const side=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));if(move.forward)camera.position.addScaledVector(forward,speed);if(move.back)camera.position.addScaledVector(forward,-speed);if(move.left)camera.position.addScaledVector(side,-speed);if(move.right)camera.position.addScaledVector(side,speed);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-10.8,10.8);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-13.5,14.1);camera.position.y=1.65;}renderer.render(scene,camera)}
-animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+// Crosswalks and lane markings at major intersections
+for(const x of roadLines)for(const z of roadLines){for(let k=-4;k<=4;k++){cube(x+k*1.1,.075,z-7.7,.62,.025,1.2,white,false);cube(x-7.7,.075,z+k*1.1,1.2,.025,.62,white,false)}}
+// Pavement blocks and city lots
+const palettes=[0xd7c9b5,0xc6d0d0,0xe0d8c8,0xb8c4c9,0xd2c1ad,0xc5b8a8,0xd9ded7,0xb7c9bd];
+const windowGeo=new THREE.BoxGeometry(1,1,1);const windows=new THREE.InstancedMesh(windowGeo,glass,1800);const litWindows=new THREE.InstancedMesh(windowGeo,windowLit,1800);let wi=0,li=0;const dummy=new THREE.Object3D();
+const buildings=[];
+function building(x,z,w,d,h,index){
+ const material=M(palettes[index%palettes.length],.9);const b=cube(x,h/2,z,w,h,d,material);buildings.push({x,z,w,d,h});
+ cube(x,h+.12,z,w*.94,.24,d*.94,M(0x626a68),false);
+ // architectural roof boxes / HVAC
+ if(index%3===0)cube(x-w*.18,h+.48,z,w*.24,.5,d*.22,M(0x777f7d),false);
+ // Windows on all four facades, shared instancing
+ const floors=Math.max(2,Math.floor((h-1)/2.7));
+ for(let f=0;f<floors;f++){const yy=1.65+f*2.65;if(yy>h-1)continue;
+  for(let col=0;col<Math.max(2,Math.floor(w/2.8));col++){const xx=x-w/2+1.25+col*((w-2.5)/Math.max(1,Math.floor(w/2.8)-1));
+   for(const side of [-1,1]){dummy.position.set(xx,yy,z+side*(d/2+.012));dummy.scale.set(.95,1.25,.035);dummy.updateMatrix();windows.setMatrixAt(wi++,dummy.matrix);if((index+f+col)%6===0){litWindows.setMatrixAt(li++,dummy.matrix)}
+    dummy.position.set(x+side*(w/2+.012),yy,z-d/2+1.25+col*((d-2.5)/Math.max(1,Math.floor(w/2.8)-1)));dummy.scale.set(.035,1.25,.95);dummy.updateMatrix();windows.setMatrixAt(wi++,dummy.matrix);if((index+f+col)%8===0)litWindows.setMatrixAt(li++,dummy.matrix);
+   }
+  }
+ }
+ // storefront / entrance facing south
+ cube(x,h*.34,z+d/2+.035,Math.min(2.2,w*.35),Math.min(2.7,h*.55),.07,glass,false);
+}
+let seed=27;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+let buildingId=0;
+const blocks=[-80,-40,0,40,80];
+for(const bx of blocks)for(const bz of blocks){
+ if(bx===0&&bz===0)continue;
+ const park=(bx===40&&bz===40)||(bx===-40&&bz===-40);
+ if(park)continue;
+ const count=1+Math.floor(rand()*3);
+ for(let n=0;n<count;n++){const w=10+rand()*7,d=10+rand()*7,h=8+rand()*30;const ox=(n%2===0?-1:1)*(4+rand()*6),oz=(n<2?-1:1)*(4+rand()*6);building(bx+ox,bz+oz,w,d,h,buildingId++)}
+}
+windows.count=wi;litWindows.count=li;windows.instanceMatrix.needsUpdate=true;litWindows.instanceMatrix.needsUpdate=true;scene.add(windows,litWindows);
+// Central civic plaza and landscaped parks
+function park(cx,cz){cube(cx,.05,cz,31,.16,31,concrete,false);cube(cx,.14,cz,24,.12,24,grass,false);
+ for(let i=0;i<18;i++){const a=rand()*Math.PI*2,r=3+rand()*9,tx=cx+Math.cos(a)*r,tz=cz+Math.sin(a)*r;cube(tx,.8,tz,.45,1.6,.45,trunk,false);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35,1),leaf);crown.position.set(tx,2.3,tz);crown.castShadow=true;scene.add(crown)}
+ cube(cx,.4,cz,5,.7,5,M(0x8caaa5),false);const fountain=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.5,.55,24),M(0x8eaaa9));fountain.position.set(cx,.65,cz);scene.add(fountain);const water=new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,.08,24),M(0x53b5cb,.2,.35));water.position.set(cx,.97,cz);scene.add(water);
+}
+park(0,0);park(40,40);park(-40,-40);
+// Street trees and lamps along sidewalks
+const treePositions=[];for(let p of roadLines)for(let t=-100;t<=100;t+=20){for(let side of [-1,1]){treePositions.push([p+side*10,t]);treePositions.push([t,p+side*10])}}
+const trunkGeo=new THREE.CylinderGeometry(.22,.3,2.3,7),crownGeo=new THREE.IcosahedronGeometry(1.45,1),trunkInst=new THREE.InstancedMesh(trunkGeo,trunk,treePositions.length),crownInst=new THREE.InstancedMesh(crownGeo,leaf,treePositions.length);
+treePositions.forEach(([x,z],i)=>{dummy.position.set(x,1.15,z);dummy.updateMatrix();trunkInst.setMatrixAt(i,dummy.matrix);dummy.position.set(x,3,z);dummy.scale.setScalar(.9+rand()*.4);dummy.updateMatrix();crownInst.setMatrixAt(i,dummy.matrix)});scene.add(trunkInst,crownInst);
+// landmark tower on a city block
+const towerX=-20,towerZ=-60;cube(towerX,22,towerZ,13,44,13,M(0x87989a));for(let y=4;y<42;y+=3){cube(towerX, y,towerZ+6.56,9,1.35,.08,glass,false);cube(towerX+6.56,y,towerZ, .08,1.35,9,glass,false)}
+const spire=new THREE.Mesh(new THREE.ConeGeometry(1.2,9,8),M(0xc7b47a,.3,.5));spire.position.set(towerX,48,towerZ);scene.add(spire);
+// Streetlights
+const lampMat=M(0x343c3d,.4,.65),lampGlow=new THREE.MeshBasicMaterial({color:0xffe8b1});
+for(let p of roadLines)for(let t=-90;t<=90;t+=30){for(let s of [-1,1]){const x=p+s*9,z=t;cube(x,2.5,z,.16,5,.16,lampMat,false);cube(x+s*.65,4.9,z,.9,.12,.18,lampMat,false);cube(x+s*.95,4.75,z,.42,.12,.5,lampGlow,false)}}
+// A few parked cars, low-poly city traffic
+const carColors=[0xb8483e,0x376b9a,0xd4d5d1,0x343b40,0xd1a84c];
+for(let i=0;i<16;i++){const horizontal=i%2===0;const road=roadLines[1+Math.floor(rand()*3)],along=-90+rand()*180,side=rand()>.5?1:-1;const x=horizontal?along:road+side*3.6,z=horizontal?road+side*3.6:along;const car=new THREE.Group();car.position.set(x,.5,z);car.rotation.y=horizontal?Math.PI/2:0;scene.add(car);const body=new THREE.Mesh(new THREE.BoxGeometry(2.1,.8,4),M(carColors[i%carColors.length],.4,.25));body.position.y=.45;body.castShadow=true;car.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.7,2),glass);cabin.position.set(0,1.12,-.1);car.add(cabin);for(const xx of [-.85,.85])for(const zz of [-1.25,1.25]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),M(0x202426));wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.3,zz);car.add(wheel)}}
+// Boundary signage
+const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const ctx=signCanvas.getContext('2d');ctx.fillStyle='#163d32';ctx.fillRect(0,0,512,128);ctx.fillStyle='#e6f4e9';ctx.font='bold 58px Arial';ctx.textAlign='center';ctx.fillText('SHOHIN CITY',256,82);const signTex=new THREE.CanvasTexture(signCanvas);const sign=new THREE.Mesh(new THREE.PlaneGeometry(18,4.5),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(0,11,-112);scene.add(sign);
+let yaw=0,pitch=0,active=false,night=false,drag=false,last=null;const keys={f:false,b:false,l:false,r:false};const startPos=new THREE.Vector3(0,1.72,34);
+function orient(){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
+function toast(t){const e=document.querySelector('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.opacity=0,1900)}
+document.querySelector('#start').onclick=()=>{active=true;document.querySelector('#intro').style.display='none';toast('Добро пожаловать в SHOHIN CITY!')};
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+renderer.domElement.addEventListener('pointerdown',e=>{if(!active)return;drag=true;last={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!drag||!last)return;const dx=e.clientX-last.x,dy=e.clientY-last.y;yaw-=dx*.0045;pitch=THREE.MathUtils.clamp(pitch-dy*.0035,-1.15,1.15);last={x:e.clientX,y:e.clientY};orient()});
+renderer.domElement.addEventListener('pointerup',()=>{drag=false;last=null});
+document.querySelector('#homeBtn').onclick=()=>{camera.position.copy(startPos);yaw=0;pitch=0;orient();toast('Ты вернулся к главной улице')};
+document.querySelector('#mapBtn').onclick=()=>{const m=document.querySelector('#map');m.style.display=m.style.display==='block'?'none':'block';drawMap()};
+document.querySelector('#dayBtn').onclick=()=>{night=!night;scene.background.set(night?0x101b32:0x9bc5d5);scene.fog.color.set(night?0x101b32:0x9bc5d5);sun.intensity=night?.25:2.25;hemi.intensity=night?.38:1.8;litWindows.material.emissiveIntensity=night?1.6:.25;document.querySelector('#dayBtn').textContent=night?'☾ НОЧЬ':'☀ ДЕНЬ';toast(night?'Ночной город':'Дневной город')};
+function drawMap(){const c=document.querySelector('#map'),g=c.getContext('2d');g.fillStyle='#263b34';g.fillRect(0,0,220,220);g.strokeStyle='#9ba9a0';g.lineWidth=7;for(let p=20;p<=200;p+=36){g.beginPath();g.moveTo(p,8);g.lineTo(p,212);g.stroke();g.beginPath();g.moveTo(8,p);g.lineTo(212,p);g.stroke()}g.fillStyle='#588e58';g.fillRect(91,91,38,38);g.fillRect(127,127,30,30);g.fillStyle='#e8d6a3';g.beginPath();g.arc(110+(camera.position.x/220)*190,110+(camera.position.z/220)*190,5,0,Math.PI*2);g.fill()}
+const clock=new THREE.Timer();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(active){const speed=10*dt,forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),side=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));if(keys.f)camera.position.addScaledVector(forward,speed);if(keys.b)camera.position.addScaledVector(forward,-speed);if(keys.l)camera.position.addScaledVector(side,-speed);if(keys.r)camera.position.addScaledVector(side,speed);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-111,111);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-111,111);camera.position.y=1.72;}renderer.render(scene,camera)}
+orient();animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
 </script></body></html>
