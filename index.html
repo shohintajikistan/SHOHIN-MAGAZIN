@@ -100,6 +100,66 @@ function createBuilding(type,x,z,rot=0){
  if(type==='monument'){addBox(g,0,.35,0,2.8,.7,2.8,mat(0xbab4a4));const pl=new THREE.Mesh(new THREE.CylinderGeometry(.35,.6,3.8,8),mat(0xe0d6bf));pl.position.y=2.5;g.add(pl);const orb=new THREE.Mesh(new THREE.SphereGeometry(.65,16,12),mat(0xd8b55f));orb.position.y=4.65;g.add(orb)}
  if(type==='factory'){addBox(g,0,1.3,0,3.4,2.6,3.2,mat(0x9ca6a9));addBox(g,0,2.7,0,3.6,.25,3.4,mat(0x59666a));for(let sx of [-1,1]){const chimney=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,3.4,10),mat(0x9a6656));chimney.position.set(sx*1.1,4.2,-.8);g.add(chimney)}for(let sx of [-1,1])addBox(g,sx*.85,1.3,1.63,.65,.85,.06,mats.glass)}
  if(type==='bus'||type==='train'||type==='airport'){const col=type==='bus'?0x3f9b78:type==='train'?0x627eaa:0xb9c6ce;addBox(g,0,1.3,0,3.5,2.6,3.5,mat(col));addBox(g,0,2.7,0,3.7,.25,3.7,mat(0x46535a));for(let sx of [-1,1])addBox(g,sx*.9,1.6,1.78,.7,.9,.06,mats.glass);if(type==='airport'){addBox(g,1.1,4,-.8,.8,5,.8,mat(0xe5e8e7));addBox(g,1.1,6.6,-.8,1.1,.45,1.1,mats.glass)}if(type==='train')addBox(g,0,3.2,0,2.1,.5,2.1,mat(0xe2e0d6))}
+
+ // Архитектурная отделка: цоколь, карнизы, выразительные фасады и силуэты крыш.
+ if(type!=='road'&&type!=='park'&&type!=='bus'){
+  const stone=architecture==='greek'?mat(0xf4e8cf):architecture==='persian'||architecture==='tajik'?mat(0xd7b77d):architecture==='victorian'?mat(0xe8d7bd):mat(0x9fb7bf);
+  const accent=architecture==='persian'||architecture==='tajik'?mat(0x168f91):architecture==='victorian'?mat(0x70464a):architecture==='greek'?mat(0xe5d4b2):mat(0x4e7888);
+  if(type==='house'){
+   // Небольшой выступающий цоколь и фасадные наличники.
+   addBox(g,0,.18,0,3.02,.28,3.02,stone);
+   addBox(g,0,2.92,0,3.08,.16,3.08,stone);
+   for(const sx of [-1,1])for(const sz of [-1,1])addBox(g,sx*1.36,1.55,sz*1.36,.12,2.55,.12,accent);
+   if(architecture==='modern'){
+    addBox(g,0,3.35,0,3.15,.18,3.15,mat(0xdce8e8));
+    addBox(g,0,3.53,0,2.75,.12,2.75,mat(0x496b79));
+    for(const sx of [-1,1])addBox(g,sx*.82,2.75,1.51,.72,.12,.12,stone);
+   }else if(architecture==='victorian'){
+    const dormer=new THREE.Mesh(new THREE.ConeGeometry(.72,.9,4),mat(0x713e3c));dormer.position.set(.82,4.0,-.35);dormer.rotation.y=Math.PI/4;g.add(dormer);
+    addBox(g,.82,3.85,-.35,.42,.72,.12,mats.glass);
+    addBox(g,0,4.92,0,.18,.8,.18,accent);
+   }else if(architecture==='greek'){
+    const pediment=new THREE.Mesh(new THREE.CylinderGeometry(0,1.62,.72,3),stone);pediment.rotation.y=Math.PI/2;pediment.position.set(0,3.72,0);g.add(pediment);
+    addBox(g,0,3.35,1.58,3.1,.14,.18,accent);
+   }else if(architecture==='persian'||architecture==='tajik'){
+    const finial=new THREE.Mesh(new THREE.ConeGeometry(.16,.7,8),mat(0xd9b45f));finial.position.set(0,5.05,0);g.add(finial);
+    for(const sx of [-1,1]){const arch=new THREE.Mesh(new THREE.TorusGeometry(.36,.075,8,20,Math.PI),stone);arch.position.set(sx*.78,2.1,1.49);g.add(arch)}
+   }else if(architecture==='japanese'){
+    addBox(g,0,3.72,0,3.9,.16,3.9,mat(0x493b35));
+    for(const sx of [-1,1])addBox(g,sx*1.25,2.25,1.52,.12,1.6,.12,mat(0x8c5540));
+   }
+  }
+  if(type==='tower'||type==='office'){
+   const w=type==='tower'?2.8:3.3,h=type==='tower'?13:8;
+   addBox(g,0,.2,0,w+.28,.35,w+.28,stone);
+   addBox(g,0,h+.38,0,w+.52,.18,w+.52,accent);
+   for(const sx of [-1,1])for(const sz of [-1,1]){
+    addBox(g,sx*(w/2+.045),h*.52,sz*(w/2+.045),.12,h*.94,.12,stone);
+   }
+   if(architecture==='modern'){
+    addBox(g,0,h+.72,0,w*.72,.38,w*.72,mat(0x8fc5d0,.2,.35));
+    addBox(g,0,h+.96,0,w*.82,.1,w*.82,mat(0xd5e5e8));
+   }else if(architecture==='victorian'){
+    for(let a=0;a<4;a++){const ang=a*Math.PI/2;const fin=new THREE.Mesh(new THREE.ConeGeometry(.22,.9,4),accent);fin.position.set(Math.cos(ang)*(w/2+.2),h+.82,Math.sin(ang)*(w/2+.2));g.add(fin)}
+   }else if(architecture==='greek'){
+    for(let sx of [-1,1])for(let sz of [-1,1]){const cap=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.16,12),stone);cap.position.set(sx*(w/2+.18),h+.12,sz*(w/2+.18));g.add(cap)}
+   }else{
+    const crown=new THREE.Mesh(new THREE.SphereGeometry(w*.38,18,10,0,Math.PI*2,0,Math.PI/2),accent);crown.position.y=h+.48;g.add(crown);
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(.13,.8,8),mat(0xe5c16b));tip.position.y=h+1.65;g.add(tip);
+   }
+   if(type==='office')for(let y=2.1;y<h;y+=2.2)addBox(g,0,y,w/2+.055,w*.86,.1,.1,stone);
+  }
+  if(['school','hospital','fire','police','university','factory','train','airport'].includes(type)){
+   addBox(g,0,.18,0,3.7,.28,3.65,stone);
+   addBox(g,0,3.55,1.72,3.55,.13,.14,accent);
+   for(const sx of [-1,1])addBox(g,sx*1.55,1.8,1.66,.12,2.65,.12,stone);
+   if(type==='school'||type==='university'){
+    addBox(g,0,4.35,0,2.25,.18,2.25,stone);
+    const flag=new THREE.Mesh(new THREE.ConeGeometry(.12,.65,4),accent);flag.position.set(0,4.8,0);g.add(flag);
+   }
+  }
+ }
+
  return g;
 }
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
