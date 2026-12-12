@@ -12,7 +12,7 @@
 #pad{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:44px 44px;gap:4px;pointer-events:auto}.key,.tool{border:1px solid #ffffff38;background:#101b25dc;color:white;border-radius:13px;font-weight:800;touch-action:none;backdrop-filter:blur(10px)}.key{font-size:20px}.key:active,.tool:active{background:#238b65}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
 #tools{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:end}.tool{padding:12px 10px;font-size:11px}
 #intro{position:fixed;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;background:linear-gradient(145deg,#0a1821ee,#102d37eF)}#intro .card{max-width:420px;padding:30px 24px;border:1px solid #ffffff22;border-radius:24px;background:#172832cc;box-shadow:0 20px 70px #0007}#intro .cityicon{font-size:52px}#intro h1{font-size:clamp(36px,10vw,58px);letter-spacing:-2px;line-height:.95;margin:14px 0}#intro p{color:#c4d5d2;font-size:14px;line-height:1.6}#start{border:0;background:#48d19a;color:#062016;font-size:15px;font-weight:950;border-radius:14px;padding:16px 25px;margin-top:10px}
-#toast{position:fixed;z-index:4;bottom:115px;left:50%;transform:translateX(-50%);padding:10px 14px;border-radius:12px;background:#10221fe8;border:1px solid #ffffff22;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#shopBtn{position:fixed;z-index:4;left:50%;bottom:calc(185px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;border:1px solid #ffffff45;background:#176b50;color:#fff;border-radius:14px;padding:13px 18px;font-weight:900;box-shadow:0 8px 28px #0006}#toast{position:fixed;z-index:4;bottom:115px;left:50%;transform:translateX(-50%);padding:10px 14px;border-radius:12px;background:#10221fe8;border:1px solid #ffffff22;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #map{position:fixed;z-index:2;right:12px;top:68px;width:112px;height:112px;border-radius:14px;border:1px solid #ffffff40;background:#14251fdd;display:none}
 @media(min-width:700px){#pad{grid-template-columns:58px 58px 58px;grid-template-rows:52px 52px}.key{font-size:23px}#map{width:150px;height:150px}}
 </style>
@@ -24,7 +24,7 @@
 <div id="help" class="hud glass">Проводи пальцем по экрану — осмотр 360°</div>
 <canvas id="map" width="220" height="220"></canvas>
 <div id="controls" class="hud"><div id="pad"><button class="key up" data-key="f">▲</button><button class="key left" data-key="l">◀</button><button class="key down" data-key="b">▼</button><button class="key right" data-key="r">▶</button></div><div id="tools"><button class="tool" id="mapBtn">КАРТА</button><button class="tool" id="dayBtn">☀ ДЕНЬ</button><button class="tool" id="homeBtn">↺ СТАРТ</button></div></div>
-<div id="toast"></div>
+<div id="toast"></div><button id="shopBtn">ВОЙТИ В МАГАЗИН</button>
 <div id="intro"><div class="card"><div class="cityicon">🌇</div><h1>SHOHIN<br>CITY</h1><p>Открытый 3D-город. Исследуй улицы, парки, здания и площади. Город создан процедурно — это первая игровая зона.</p><p style="font-size:12px;color:#8bd7b7">THREE.JS r187 · MOBILE READY</p><button id="start">ВОЙТИ В ГОРОД →</button></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -111,8 +111,57 @@ document.querySelector('#homeBtn').onclick=()=>{camera.position.copy(startPos);y
 document.querySelector('#mapBtn').onclick=()=>{const m=document.querySelector('#map');m.style.display=m.style.display==='block'?'none':'block';drawMap()};
 document.querySelector('#dayBtn').onclick=()=>{night=!night;scene.background.set(night?0x101b32:0x9bc5d5);scene.fog.color.set(night?0x101b32:0x9bc5d5);sun.intensity=night?.25:2.25;hemi.intensity=night?.38:1.8;litWindows.material.emissiveIntensity=night?1.6:.25;document.querySelector('#dayBtn').textContent=night?'☾ НОЧЬ':'☀ ДЕНЬ';toast(night?'Ночной город':'Дневной город')};
 function drawMap(){const c=document.querySelector('#map'),g=c.getContext('2d');g.fillStyle='#263b34';g.fillRect(0,0,220,220);g.strokeStyle='#9ba9a0';g.lineWidth=7;for(let p=20;p<=200;p+=36){g.beginPath();g.moveTo(p,8);g.lineTo(p,212);g.stroke();g.beginPath();g.moveTo(8,p);g.lineTo(212,p);g.stroke()}g.fillStyle='#588e58';g.fillRect(91,91,38,38);g.fillRect(127,127,30,30);g.fillStyle='#e8d6a3';g.beginPath();g.arc(110+(camera.position.x/220)*190,110+(camera.position.z/220)*190,5,0,Math.PI*2);g.fill()}
+
+// ===== PHASE 2: living traffic, pedestrians and enterable shop =====
+const movingCars=[];
+function makeTrafficCar(color,x,z,axis,dir,speed){
+ const g=new THREE.Group();g.position.set(x,.18,z);scene.add(g);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.82,4.1),M(color,.38,.2));body.position.y=.55;body.castShadow=true;g.add(body);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.72,.72,2.05),glass);cabin.position.set(0,1.22,-.12);g.add(cabin);
+ for(const xx of [-.88,.88])for(const zz of [-1.28,1.28]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.22,10),M(0x171b1d));w.rotation.z=Math.PI/2;w.position.set(xx,.32,zz);g.add(w)}
+ const lamps=new THREE.Mesh(new THREE.BoxGeometry(1.5,.16,.08),lampGlow);lamps.position.set(0,.62,2.06);g.add(lamps);
+ g.rotation.y=axis==='x'?(dir>0?Math.PI/2:-Math.PI/2):(dir>0?Math.PI:0);
+ movingCars.push({g,axis,dir,speed,base:axis==='x'?z:x});
+}
+for(let i=0;i<8;i++){const road=roadLines[1+(i%4)],dir=i%2?1:-1;makeTrafficCar(carColors[i%carColors.length],-105+i*27,road+(i%3===0?3.4:-3.4),'x',dir,7+rand()*5)}
+for(let i=0;i<6;i++){const road=roadLines[1+(i%4)],dir=i%2?1:-1;makeTrafficCar(carColors[(i+2)%carColors.length],road+(i%3===0?3.4:-3.4),-105+i*31,'z',dir,6+rand()*4)}
+// Pedestrians: simple animated low-poly people walking along sidewalks.
+const walkers=[];
+const skinM=[M(0xd6a47e),M(0x9a684d),M(0xe0b995)],shirtM=[M(0x356b8b),M(0xb85c43),M(0x477d5b),M(0xd1aa52),M(0x55546f)];
+for(let i=0;i<18;i++){
+ const person=new THREE.Group(),skin=skinM[i%skinM.length],shirt=shirtM[i%shirtM.length];
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.58,3,6),shirt);torso.position.y=1.12;person.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.23,8,7),skin);head.position.y=1.72;person.add(head);
+ const leg1=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,2,5),M(0x303b49)),leg2=leg1.clone();leg1.position.set(-.13,.48,0);leg2.position.set(.13,.48,0);person.add(leg1,leg2);
+ const arm1=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.42,2,5),shirt),arm2=arm1.clone();arm1.position.set(-.34,1.13,0);arm2.position.set(.34,1.13,0);person.add(arm1,arm2);
+ const axis=i%2?'x':'z',lane=roadLines[1+(i%4)],dir=i%3?1:-1;
+ person.position.set(axis==='x'?-95+rand()*190:lane+(i%2?1:-1)*9,.12,axis==='x'?lane+(i%2?1:-1)*9:-95+rand()*190);
+ scene.add(person);walkers.push({person,axis,dir,speed:1.1+rand()*1.1,leg1,leg2,arm1,arm2,phase:rand()*6});
+}
+// A small walk-in convenience shop interior, built as a separate room.
+const shop=new THREE.Group();shop.position.set(0,0,132);scene.add(shop);
+const floorMat=M(0xc8c3b7),wallMat=M(0xe7e1d4),shelfMat=M(0x8a6545),productM=[M(0xe15c45),M(0x4c9b72),M(0xe4bd54),M(0x5788b8)];
+const room=(geo,mat,x,y,z)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;shop.add(o);return o};
+room(new THREE.BoxGeometry(15,.3,14),floorMat,0,-.2,0);
+room(new THREE.BoxGeometry(15,5,.35),wallMat,0,2.3,-7);
+room(new THREE.BoxGeometry(.35,5,14),wallMat,-7.5,2.3,0);
+room(new THREE.BoxGeometry(.35,5,14),wallMat,7.5,2.3,0);
+room(new THREE.BoxGeometry(15,.35,14),M(0x394c4c),0,4.9,0);
+for(let row=0;row<2;row++)for(let side of [-1,1]){
+ const z=-2+row*4;room(new THREE.BoxGeometry(1.1,2.8,.65),shelfMat,side*3.6,1.25,z);
+ for(let level=0;level<3;level++)for(let col=0;col<3;col++){const p=room(new THREE.BoxGeometry(.34,.48,.42),productM[(level+col+row)%4],side*3.6-.28+col*.28,.55+level*.78,z-.1+col*.08);p.rotation.y=(col%2)*.12}
+}
+room(new THREE.BoxGeometry(2.6,1.1,.9),shelfMat,0,.45,-5.7);
+const counterSign=new THREE.Mesh(new THREE.PlaneGeometry(3.8,1),new THREE.MeshBasicMaterial({color:0x174d3b}));counterSign.position.set(0,3.1,-6.78);shop.add(counterSign);
+const shopLabel=document.createElement('div');shopLabel.textContent='SHOHIN MARKET';shopLabel.style.cssText='position:absolute;color:#fff;font:bold 24px Arial;letter-spacing:3px;'; 
+let insideShop=false;
+const shopBtn=document.querySelector('#shopBtn');
+shopBtn.onclick=()=>{if(!insideShop){insideShop=true;camera.position.set(0,1.72,137);yaw=0;pitch=0;shopBtn.textContent='ВЫЙТИ НА УЛИЦУ';toast('Ты внутри SHOHIN MARKET')}else{insideShop=false;camera.position.set(0,1.72,18);yaw=0;pitch=0;shopBtn.textContent='ВОЙТИ В МАГАЗИН';toast('Ты вышел на городскую площадь')}orient()};
+
 const clock=new THREE.Timer();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(active){const speed=10*dt,forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),side=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));if(keys.f)camera.position.addScaledVector(forward,speed);if(keys.b)camera.position.addScaledVector(forward,-speed);if(keys.l)camera.position.addScaledVector(side,-speed);if(keys.r)camera.position.addScaledVector(side,speed);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-111,111);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-111,111);camera.position.y=1.72;}renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(active){const speed=10*dt,forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),side=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));if(keys.f)camera.position.addScaledVector(forward,speed);if(keys.b)camera.position.addScaledVector(forward,-speed);if(keys.l)camera.position.addScaledVector(side,-speed);if(keys.r)camera.position.addScaledVector(side,speed);if(insideShop){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-6.3,6.3);camera.position.z=THREE.MathUtils.clamp(camera.position.z,126,138)}else{camera.position.x=THREE.MathUtils.clamp(camera.position.x,-111,111);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-111,111);const nearShop=Math.abs(camera.position.x)<5&&Math.abs(camera.position.z-14)<7;shopBtn.style.display=nearShop?'block':'none';}camera.position.y=1.72;
+ for(const c of movingCars){c.g.position[c.axis]+=c.dir*c.speed*dt;if(c.g.position[c.axis]>112)c.g.position[c.axis]=-112;if(c.g.position[c.axis]<-112)c.g.position[c.axis]=112}
+ for(const w of walkers){const p=w.person;p.position[w.axis]+=w.dir*w.speed*dt;if(p.position[w.axis]>104)p.position[w.axis]=-104;if(p.position[w.axis]<-104)p.position[w.axis]=104;w.phase+=dt*7;w.leg1.rotation.x=Math.sin(w.phase)*.48;w.leg2.rotation.x=-Math.sin(w.phase)*.48;w.arm1.rotation.x=-Math.sin(w.phase)*.25;w.arm2.rotation.x=Math.sin(w.phase)*.25;}}renderer.render(scene,camera)}
 orient();animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
 </script></body></html>
