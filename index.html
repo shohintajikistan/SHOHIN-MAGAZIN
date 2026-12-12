@@ -1,147 +1,73 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101b25"><title>SHOHIN CITY — Open World</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101b25"><title>BUILD CITY — SHOHIN</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8eb5c2;color:#fff;font-family:Inter,system-ui,Arial,sans-serif;touch-action:none}#world{position:fixed;inset:0}canvas{display:block}
-.hud{position:fixed;z-index:2;pointer-events:none}.glass{background:#101b25d9;border:1px solid #ffffff25;box-shadow:0 8px 26px #0004;backdrop-filter:blur(12px);border-radius:15px}
-#header{top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}#logo{padding:9px 13px;font-weight:950;letter-spacing:1.5px;font-size:15px}#logo small{display:block;font-size:9px;color:#85d6b2;letter-spacing:2px}#stats{padding:9px 12px;font-size:11px;color:#d6e8e1}
-#help{top:75px;left:50%;transform:translateX(-50%);padding:8px 12px;font-size:11px;white-space:nowrap;color:#e7f1ee}
-#controls{bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:8px;pointer-events:none}
-#pad{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:44px 44px;gap:4px;pointer-events:auto}.key,.tool{border:1px solid #ffffff38;background:#101b25dc;color:white;border-radius:13px;font-weight:800;touch-action:none;backdrop-filter:blur(10px)}.key{font-size:20px}.key:active,.tool:active{background:#238b65}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
-#tools{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:end}.tool{padding:12px 10px;font-size:11px}
-#intro{position:fixed;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;background:linear-gradient(145deg,#0a1821ee,#102d37eF)}#intro .card{max-width:420px;padding:30px 24px;border:1px solid #ffffff22;border-radius:24px;background:#172832cc;box-shadow:0 20px 70px #0007}#intro .cityicon{font-size:52px}#intro h1{font-size:clamp(36px,10vw,58px);letter-spacing:-2px;line-height:.95;margin:14px 0}#intro p{color:#c4d5d2;font-size:14px;line-height:1.6}#start{border:0;background:#48d19a;color:#062016;font-size:15px;font-weight:950;border-radius:14px;padding:16px 25px;margin-top:10px}
-#toast{position:fixed;z-index:4;bottom:115px;left:50%;transform:translateX(-50%);padding:10px 14px;border-radius:12px;background:#10221fe8;border:1px solid #ffffff22;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
-#map{position:fixed;z-index:2;right:12px;top:68px;width:112px;height:112px;border-radius:14px;border:1px solid #ffffff40;background:#14251fdd;display:none}
-@media(min-width:700px){#pad{grid-template-columns:58px 58px 58px;grid-template-rows:52px 52px}.key{font-size:23px}#map{width:150px;height:150px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9dc7d5;color:#fff;font-family:system-ui,Arial;touch-action:none}#world{position:fixed;inset:0}canvas{display:block}
+.panel{background:#12232be8;border:1px solid #ffffff28;border-radius:14px;box-shadow:0 8px 24px #0004;backdrop-filter:blur(10px)}
+#top{position:fixed;z-index:3;top:env(safe-area-inset-top,8px);left:9px;right:9px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 11px}#brand{font-weight:950;letter-spacing:1px;font-size:15px}#brand small{display:block;color:#78ddb2;font-size:9px;letter-spacing:2px}#stats{font-size:11px;color:#dcebe5;text-align:right;line-height:1.5}
+#hint{position:fixed;z-index:2;top:70px;left:50%;transform:translateX(-50%);padding:7px 11px;font-size:11px;white-space:nowrap;color:#eaf4ee}
+#buildbar{position:fixed;z-index:4;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));padding:9px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}#buildbar::-webkit-scrollbar{display:none}.item{flex:0 0 74px;min-height:67px;border:1px solid #ffffff30;border-radius:11px;background:#1a3039;color:#fff;font-size:10px;font-weight:750;padding:6px 4px}.item b{display:block;font-size:23px;margin-bottom:3px}.item.active{background:#1c9b70;border-color:#9bffcf;color:#041b11}
+#actions{position:fixed;z-index:3;right:10px;top:116px;display:flex;flex-direction:column;gap:7px}.action{border:1px solid #ffffff35;background:#12232be8;color:white;border-radius:11px;padding:10px 11px;font-size:11px;font-weight:800}
+#toast{position:fixed;z-index:8;left:50%;bottom:105px;transform:translateX(-50%);padding:9px 13px;background:#10221fee;border:1px solid #ffffff30;border-radius:12px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#intro{position:fixed;z-index:10;inset:0;background:linear-gradient(145deg,#0b1c26f5,#164538f0);display:grid;place-items:center;padding:22px;text-align:center}#intro .card{max-width:410px;padding:28px 22px;border-radius:24px;background:#172c34;border:1px solid #ffffff28;box-shadow:0 20px 70px #0008}#intro .emoji{font-size:54px}#intro h1{font-size:43px;line-height:.94;margin:12px 0;letter-spacing:-2px}#intro p{color:#c6d8d2;font-size:14px;line-height:1.6}#start{border:0;border-radius:13px;background:#51d69d;color:#052016;font-weight:950;padding:15px 24px;font-size:15px;margin-top:8px}
+@media(min-width:700px){#buildbar{left:50%;right:auto;transform:translateX(-50%);width:min(760px,95vw);justify-content:center}.item{flex-basis:90px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
-</head>
-<body>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script></head><body>
 <div id="world"></div>
-<div id="header" class="hud"><div id="logo" class="glass">SHOHIN <small>OPEN WORLD CITY</small></div><div id="stats" class="glass">CITY BUILD 01 · THREE r187</div></div>
-<div id="help" class="hud glass">Проводи пальцем по экрану — осмотр 360°</div>
-<canvas id="map" width="220" height="220"></canvas>
-<div id="controls" class="hud"><div id="pad"><button class="key up" data-key="f">▲</button><button class="key left" data-key="l">◀</button><button class="key down" data-key="b">▼</button><button class="key right" data-key="r">▶</button></div><div id="tools"><button class="tool" id="mapBtn">КАРТА</button><button class="tool" id="dayBtn">☀ ДЕНЬ</button><button class="tool" id="homeBtn">↺ СТАРТ</button></div></div>
+<div id="top" class="panel"><div id="brand">BUILD CITY<small>SHOHIN · ГОРОД ТВОЕЙ МЕЧТЫ</small></div><div id="stats">💰 <b id="money">12000</b><br>🏠 <b id="count">0</b> зданий · 👥 <b id="people">0</b></div></div>
+<div id="hint" class="panel">Выбери объект снизу и коснись участка земли</div>
+<div id="actions"><button class="action" id="rotate">↻ ПОВОРОТ</button><button class="action" id="bulldoze">🛠 УБРАТЬ</button><button class="action" id="save">💾 СОХРАНИТЬ</button><button class="action" id="reset">↺ ЗАНОВО</button></div>
+<div id="buildbar" class="panel">
+<button class="item active" data-type="house"><b>🏠</b>Дом<br>800</button><button class="item" data-type="tower"><b>🏢</b>Башня<br>2200</button><button class="item" data-type="office"><b>🏬</b>Офис<br>1800</button><button class="item" data-type="park"><b>🌳</b>Парк<br>500</button><button class="item" data-type="road"><b>🛣️</b>Дорога<br>120</button><button class="item" data-type="power"><b>⚡</b>Электро<br>900</button><button class="item" data-type="water"><b>💧</b>Вода<br>700</button></div>
 <div id="toast"></div>
-<div id="intro"><div class="card"><div class="cityicon">🌇</div><h1>SHOHIN<br>CITY</h1><p>Открытый 3D-город. Исследуй улицы, парки, здания и площади. Город создан процедурно — это первая игровая зона.</p><p style="font-size:12px;color:#8bd7b7">THREE.JS r187 · MOBILE READY</p><button id="start">ВОЙТИ В ГОРОД →</button></div></div>
+<div id="intro"><div class="card"><div class="emoji">🏙️</div><h1>BUILD<br>CITY</h1><p>Построй собственный город с нуля. Ставь дома и небоскрёбы, прокладывай дороги, создавай парки и развивай инфраструктуру. Это твой город — твои правила.</p><p style="color:#83dcb4;font-size:11px">3D CITY BUILDER · ANDROID READY</p><button id="start">НАЧАТЬ СТРОИТЕЛЬСТВО →</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 const mount=document.querySelector('#world');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc5d5);scene.fog=new THREE.Fog(0x9bc5d5,95,230);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,420);camera.position.set(0,1.72,34);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
-const hemi=new THREE.HemisphereLight(0xe9f7ff,0x59624e,1.8);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffe4b5,2.25);sun.position.set(-65,100,55);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-125;sun.shadow.camera.right=125;sun.shadow.camera.top=125;sun.shadow.camera.bottom=-125;scene.add(sun);
-const M=(c,r=.85,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:metal});
-const asphalt=M(0x343b40),concrete=M(0xb9b9ad),grass=M(0x63834d),curb=M(0x777e7d),glass=M(0x75a8b9,.25,.3),windowLit=new THREE.MeshStandardMaterial({color:0xffd995,emissive:0x60401a,emissiveIntensity:.25,roughness:.3}),trunk=M(0x6d4b32),leaf=M(0x39754b),white=M(0xe9e5d9),yellow=M(0xe7bd55);
-const boxGeo=new THREE.BoxGeometry(1,1,1);
-function cube(x,y,z,w,h,d,material,shadow=true){const o=new THREE.Mesh(boxGeo,material);o.position.set(x,y,z);o.scale.set(w,h,d);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
-cube(0,-.55,0,250,1,250,grass,false);
-const roadLines=[-100,-60,-20,20,60,100];
-for(const p of roadLines){cube(p,.015,0,13,.08,230,asphalt,false);cube(0,.016,p,230,.08,13,asphalt,false);
-for(const side of [-1,1]){cube(p+side*7.2,.08,0,1.1,.18,230,curb,false);cube(0,.08,p+side*7.2,230,.18,1.1,curb,false);}
-for(let v=-108;v<=108;v+=13){cube(p,.065,v, .13,.025,4.2,yellow,false);cube(v,.065,p,4.2,.025,.13,yellow,false)}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dc7d5);scene.fog=new THREE.Fog(0x9dc7d5,85,190);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,300);camera.position.set(34,43,48);camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe9f8ff,0x53634b,2));const sun=new THREE.DirectionalLight(0xffedce,2.3);sun.position.set(-35,65,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const mats={grass:mat(0x7da65e),grid:mat(0xffffff,.9),road:mat(0x424b50),line:mat(0xe6d58a),side:mat(0xc5c5b6),glass:mat(0x83b9c9,.24,.22),roof:mat(0x59666a),leaf:mat(0x34774a),trunk:mat(0x765037)};
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(120,120),mats.grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(120,30,0xe9f0c8,0xd6e4b8);grid.position.y=.015;grid.material.transparent=true;grid.material.opacity=.28;scene.add(grid);
+const tile=4,limit=14,occupied=new Map(),objects=[];let money=12000,selected='house',rotation=0,erase=false,started=false;
+const costs={house:800,tower:2200,office:1800,park:500,road:120,power:900,water:700};
+const people={house:4,tower:18,office:12,park:0,road:0,power:0,water:0};
+function key(x,z){return x+','+z}function worldPos(x,z){return new THREE.Vector3(x*tile,0,z*tile)}
+function addBox(parent,x,y,z,w,h,d,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function makeTree(parent,x,z,s=1){addBox(parent,x,.8*s,z,.3*s,1.6*s,.3*s,mats.trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.95*s,1),mats.leaf);crown.position.set(x,2*s,z);crown.castShadow=true;parent.add(crown)}
+function createBuilding(type,x,z,rot=0){
+ const g=new THREE.Group();g.position.set(x*tile,0,z*tile);g.rotation.y=rot;scene.add(g);
+ const wall=[mat(0xe0cdb1),mat(0xc7d8d8),mat(0xd7d5c8),mat(0xc6c1b5)][Math.abs(x*7+z*11)%4];
+ if(type==='road'){addBox(g,0,.06,0,3.95,.12,3.95,mats.road);addBox(g,0,.13,0,.12,.015,3.6,mats.line)}
+ if(type==='house'){addBox(g,0,1.35,0,2.8,2.7,2.8,wall);addBox(g,0,2.9,0,3.05,.35,3.05,mats.roof);addBox(g,0,3.45,0,2.6,.85,2.6,mat(0x9b5540));for(let sx of [-.8,.8]){addBox(g,sx,1.7,1.42,.55,.75,.05,mats.glass);addBox(g,sx,1.7,-1.42,.55,.75,.05,mats.glass)}addBox(g,0,.7,1.43,.65,1.4,.08,mat(0x6a4938))}
+ if(type==='tower'||type==='office'){const h=type==='tower'?13:8,w=type==='tower'?2.8:3.3;addBox(g,0,h/2,0,w,h,w,wall);for(let y=1.2;y<h;y+=1.5){for(let s of [-1,1]){addBox(g,s*(w/2+.025),y,0,.06,.7,w*.78,mats.glass);addBox(g,0,y,s*(w/2+.025),w*.78,.7,.06,mats.glass)}}addBox(g,0,h+.15,0,w+.2,.3,w+.2,mats.roof);if(type==='tower')addBox(g,0,h+.8,0,.25,1.3,.25,mat(0xd4b36a))}
+ if(type==='park'){addBox(g,0,.12,0,3.8,.24,3.8,mat(0x5b9b50));makeTree(g,-1,-1,.75);makeTree(g,1,-.8,.8);makeTree(g,.3,1,.72);const bench=mat(0x9b7049);addBox(g,0,.45,0,1.25,.12,.4,bench);addBox(g,0,.65,-.16,1.25,.35,.1,bench)}
+ if(type==='power'){addBox(g,0,.9,0,2.5,1.8,2.5,mat(0x9babb0));addBox(g,0,2,0,1.4,.3,1.4,mat(0xe6c85b));for(let s of [-1,1])addBox(g,s*.9,2.7,0,.12,1.5,.12,mat(0x626c70))}
+ if(type==='water'){addBox(g,0,.8,0,2.7,1.6,2.7,mat(0x7eabb7));const tank=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,1.6,12),mat(0x6ba6bd));tank.position.y=2.2;g.add(tank)}
+ return g;
 }
-// Crosswalks and lane markings at major intersections
-for(const x of roadLines)for(const z of roadLines){for(let k=-4;k<=4;k++){cube(x+k*1.1,.075,z-7.7,.62,.025,1.2,white,false);cube(x-7.7,.075,z+k*1.1,1.2,.025,.62,white,false)}}
-// Pavement blocks and city lots
-const palettes=[0xd7c9b5,0xc6d0d0,0xe0d8c8,0xb8c4c9,0xd2c1ad,0xc5b8a8,0xd9ded7,0xb7c9bd];
-const windowGeo=new THREE.BoxGeometry(1,1,1);const windows=new THREE.InstancedMesh(windowGeo,glass,1800);const litWindows=new THREE.InstancedMesh(windowGeo,windowLit,1800);let wi=0,li=0;const dummy=new THREE.Object3D();
-const buildings=[];
-function building(x,z,w,d,h,index){
- const material=M(palettes[index%palettes.length],.9);const b=cube(x,h/2,z,w,h,d,material);buildings.push({x,z,w,d,h});
- cube(x,h+.12,z,w*.94,.24,d*.94,M(0x626a68),false);
- // architectural roof boxes / HVAC
- if(index%3===0)cube(x-w*.18,h+.48,z,w*.24,.5,d*.22,M(0x777f7d),false);
- // Windows on all four facades, shared instancing
- const floors=Math.max(2,Math.floor((h-1)/2.7));
- for(let f=0;f<floors;f++){const yy=1.65+f*2.65;if(yy>h-1)continue;
-  for(let col=0;col<Math.max(2,Math.floor(w/2.8));col++){const xx=x-w/2+1.25+col*((w-2.5)/Math.max(1,Math.floor(w/2.8)-1));
-   for(const side of [-1,1]){dummy.position.set(xx,yy,z+side*(d/2+.012));dummy.scale.set(.95,1.25,.035);dummy.updateMatrix();windows.setMatrixAt(wi++,dummy.matrix);if((index+f+col)%6===0){litWindows.setMatrixAt(li++,dummy.matrix)}
-    dummy.position.set(x+side*(w/2+.012),yy,z-d/2+1.25+col*((d-2.5)/Math.max(1,Math.floor(w/2.8)-1)));dummy.scale.set(.035,1.25,.95);dummy.updateMatrix();windows.setMatrixAt(wi++,dummy.matrix);if((index+f+col)%8===0)litWindows.setMatrixAt(li++,dummy.matrix);
-   }
-  }
- }
- // storefront / entrance facing south
- cube(x,h*.34,z+d/2+.035,Math.min(2.2,w*.35),Math.min(2.7,h*.55),.07,glass,false);
-}
-let seed=27;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-let buildingId=0;
-const blocks=[-80,-40,0,40,80];
-for(const bx of blocks)for(const bz of blocks){
- if(bx===0&&bz===0)continue;
- const park=(bx===40&&bz===40)||(bx===-40&&bz===-40);
- if(park)continue;
- const count=1+Math.floor(rand()*3);
- for(let n=0;n<count;n++){const w=10+rand()*7,d=10+rand()*7,h=8+rand()*30;const ox=(n%2===0?-1:1)*(4+rand()*6),oz=(n<2?-1:1)*(4+rand()*6);building(bx+ox,bz+oz,w,d,h,buildingId++)}
-}
-windows.count=wi;litWindows.count=li;windows.instanceMatrix.needsUpdate=true;litWindows.instanceMatrix.needsUpdate=true;scene.add(windows,litWindows);
-// Central civic plaza and landscaped parks
-function park(cx,cz){cube(cx,.05,cz,31,.16,31,concrete,false);cube(cx,.14,cz,24,.12,24,grass,false);
- for(let i=0;i<18;i++){const a=rand()*Math.PI*2,r=3+rand()*9,tx=cx+Math.cos(a)*r,tz=cz+Math.sin(a)*r;cube(tx,.8,tz,.45,1.6,.45,trunk,false);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35,1),leaf);crown.position.set(tx,2.3,tz);crown.castShadow=true;scene.add(crown)}
- cube(cx,.4,cz,5,.7,5,M(0x8caaa5),false);const fountain=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.5,.55,24),M(0x8eaaa9));fountain.position.set(cx,.65,cz);scene.add(fountain);const water=new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,.08,24),M(0x53b5cb,.2,.35));water.position.set(cx,.97,cz);scene.add(water);
-}
-park(0,0);park(40,40);park(-40,-40);
-// Street trees and lamps along sidewalks
-const treePositions=[];for(let p of roadLines)for(let t=-100;t<=100;t+=20){for(let side of [-1,1]){treePositions.push([p+side*10,t]);treePositions.push([t,p+side*10])}}
-const trunkGeo=new THREE.CylinderGeometry(.22,.3,2.3,7),crownGeo=new THREE.IcosahedronGeometry(1.45,1),trunkInst=new THREE.InstancedMesh(trunkGeo,trunk,treePositions.length),crownInst=new THREE.InstancedMesh(crownGeo,leaf,treePositions.length);
-treePositions.forEach(([x,z],i)=>{dummy.position.set(x,1.15,z);dummy.updateMatrix();trunkInst.setMatrixAt(i,dummy.matrix);dummy.position.set(x,3,z);dummy.scale.setScalar(.9+rand()*.4);dummy.updateMatrix();crownInst.setMatrixAt(i,dummy.matrix)});scene.add(trunkInst,crownInst);
-// landmark tower on a city block
-const towerX=-20,towerZ=-60;cube(towerX,22,towerZ,13,44,13,M(0x87989a));for(let y=4;y<42;y+=3){cube(towerX, y,towerZ+6.56,9,1.35,.08,glass,false);cube(towerX+6.56,y,towerZ, .08,1.35,9,glass,false)}
-const spire=new THREE.Mesh(new THREE.ConeGeometry(1.2,9,8),M(0xc7b47a,.3,.5));spire.position.set(towerX,48,towerZ);scene.add(spire);
-// Streetlights
-const lampMat=M(0x343c3d,.4,.65),lampGlow=new THREE.MeshBasicMaterial({color:0xffe8b1});
-for(let p of roadLines)for(let t=-90;t<=90;t+=30){for(let s of [-1,1]){const x=p+s*9,z=t;cube(x,2.5,z,.16,5,.16,lampMat,false);cube(x+s*.65,4.9,z,.9,.12,.18,lampMat,false);cube(x+s*.95,4.75,z,.42,.12,.5,lampGlow,false)}}
-// A few parked cars, low-poly city traffic
-const carColors=[0xb8483e,0x376b9a,0xd4d5d1,0x343b40,0xd1a84c];
-for(let i=0;i<16;i++){const horizontal=i%2===0;const road=roadLines[1+Math.floor(rand()*3)],along=-90+rand()*180,side=rand()>.5?1:-1;const x=horizontal?along:road+side*3.6,z=horizontal?road+side*3.6:along;const car=new THREE.Group();car.position.set(x,.5,z);car.rotation.y=horizontal?Math.PI/2:0;scene.add(car);const body=new THREE.Mesh(new THREE.BoxGeometry(2.1,.8,4),M(carColors[i%carColors.length],.4,.25));body.position.y=.45;body.castShadow=true;car.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.7,2),glass);cabin.position.set(0,1.12,-.1);car.add(cabin);for(const xx of [-.85,.85])for(const zz of [-1.25,1.25]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),M(0x202426));wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.3,zz);car.add(wheel)}}
-// Boundary signage
-const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const ctx=signCanvas.getContext('2d');ctx.fillStyle='#163d32';ctx.fillRect(0,0,512,128);ctx.fillStyle='#e6f4e9';ctx.font='bold 58px Arial';ctx.textAlign='center';ctx.fillText('SHOHIN CITY',256,82);const signTex=new THREE.CanvasTexture(signCanvas);const sign=new THREE.Mesh(new THREE.PlaneGeometry(18,4.5),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(0,11,-112);scene.add(sign);
-let yaw=0,pitch=0,active=false,night=false,drag=false,last=null;const keys={f:false,b:false,l:false,r:false};const startPos=new THREE.Vector3(0,1.72,34);
-function orient(){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
-function toast(t){const e=document.querySelector('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.opacity=0,1900)}
-document.querySelector('#start').onclick=()=>{active=true;document.querySelector('#intro').style.display='none';toast('Добро пожаловать в SHOHIN CITY!')};
-document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-renderer.domElement.addEventListener('pointerdown',e=>{if(!active)return;drag=true;last={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});
-renderer.domElement.addEventListener('pointermove',e=>{if(!drag||!last)return;const dx=e.clientX-last.x,dy=e.clientY-last.y;yaw-=dx*.0045;pitch=THREE.MathUtils.clamp(pitch-dy*.0035,-1.15,1.15);last={x:e.clientX,y:e.clientY};orient()});
-renderer.domElement.addEventListener('pointerup',()=>{drag=false;last=null});
-document.querySelector('#homeBtn').onclick=()=>{camera.position.copy(startPos);yaw=0;pitch=0;orient();toast('Ты вернулся к главной улице')};
-document.querySelector('#mapBtn').onclick=()=>{const m=document.querySelector('#map');m.style.display=m.style.display==='block'?'none':'block';drawMap()};
-document.querySelector('#dayBtn').onclick=()=>{night=!night;scene.background.set(night?0x101b32:0x9bc5d5);scene.fog.color.set(night?0x101b32:0x9bc5d5);sun.intensity=night?.25:2.25;hemi.intensity=night?.38:1.8;litWindows.material.emissiveIntensity=night?1.6:.25;document.querySelector('#dayBtn').textContent=night?'☾ НОЧЬ':'☀ ДЕНЬ';toast(night?'Ночной город':'Дневной город')};
-function drawMap(){const c=document.querySelector('#map'),g=c.getContext('2d');g.fillStyle='#263b34';g.fillRect(0,0,220,220);g.strokeStyle='#9ba9a0';g.lineWidth=7;for(let p=20;p<=200;p+=36){g.beginPath();g.moveTo(p,8);g.lineTo(p,212);g.stroke();g.beginPath();g.moveTo(8,p);g.lineTo(212,p);g.stroke()}g.fillStyle='#588e58';g.fillRect(91,91,38,38);g.fillRect(127,127,30,30);g.fillStyle='#e8d6a3';g.beginPath();g.arc(110+(camera.position.x/220)*190,110+(camera.position.z/220)*190,5,0,Math.PI*2);g.fill()}
-
-// ===== PHASE 2: living traffic, pedestrians and enterable shop =====
-const movingCars=[];
-function makeTrafficCar(color,x,z,axis,dir,speed){
- const g=new THREE.Group();g.position.set(x,.18,z);scene.add(g);
- const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.82,4.1),M(color,.38,.2));body.position.y=.55;body.castShadow=true;g.add(body);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.72,.72,2.05),glass);cabin.position.set(0,1.22,-.12);g.add(cabin);
- for(const xx of [-.88,.88])for(const zz of [-1.28,1.28]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.22,10),M(0x171b1d));w.rotation.z=Math.PI/2;w.position.set(xx,.32,zz);g.add(w)}
- const lamps=new THREE.Mesh(new THREE.BoxGeometry(1.5,.16,.08),lampGlow);lamps.position.set(0,.62,2.06);g.add(lamps);
- g.rotation.y=axis==='x'?(dir>0?Math.PI/2:-Math.PI/2):(dir>0?Math.PI:0);
- movingCars.push({g,axis,dir,speed,base:axis==='x'?z:x});
-}
-for(let i=0;i<8;i++){const road=roadLines[1+(i%4)],dir=i%2?1:-1;makeTrafficCar(carColors[i%carColors.length],-105+i*27,road+(i%3===0?3.4:-3.4),'x',dir,7+rand()*5)}
-for(let i=0;i<6;i++){const road=roadLines[1+(i%4)],dir=i%2?1:-1;makeTrafficCar(carColors[(i+2)%carColors.length],road+(i%3===0?3.4:-3.4),-105+i*31,'z',dir,6+rand()*4)}
-// Pedestrians: simple animated low-poly people walking along sidewalks.
-const walkers=[];
-const skinM=[M(0xd6a47e),M(0x9a684d),M(0xe0b995)],shirtM=[M(0x356b8b),M(0xb85c43),M(0x477d5b),M(0xd1aa52),M(0x55546f)];
-for(let i=0;i<18;i++){
- const person=new THREE.Group(),skin=skinM[i%skinM.length],shirt=shirtM[i%shirtM.length];
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.58,3,6),shirt);torso.position.y=1.12;person.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.23,8,7),skin);head.position.y=1.72;person.add(head);
- const leg1=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,2,5),M(0x303b49)),leg2=leg1.clone();leg1.position.set(-.13,.48,0);leg2.position.set(.13,.48,0);person.add(leg1,leg2);
- const arm1=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.42,2,5),shirt),arm2=arm1.clone();arm1.position.set(-.34,1.13,0);arm2.position.set(.34,1.13,0);person.add(arm1,arm2);
- const axis=i%2?'x':'z',lane=roadLines[1+(i%4)],dir=i%3?1:-1;
- person.position.set(axis==='x'?-95+rand()*190:lane+(i%2?1:-1)*9,.12,axis==='x'?lane+(i%2?1:-1)*9:-95+rand()*190);
- scene.add(person);walkers.push({person,axis,dir,speed:1.1+rand()*1.1,leg1,leg2,arm1,arm2,phase:rand()*6});
-}
-const clock=new THREE.Timer();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(active){const speed=10*dt,forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),side=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));if(keys.f)camera.position.addScaledVector(forward,speed);if(keys.b)camera.position.addScaledVector(forward,-speed);if(keys.l)camera.position.addScaledVector(side,-speed);if(keys.r)camera.position.addScaledVector(side,speed);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-111,111);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-111,111);camera.position.y=1.72;
- for(const c of movingCars){c.g.position[c.axis]+=c.dir*c.speed*dt;if(c.g.position[c.axis]>112)c.g.position[c.axis]=-112;if(c.g.position[c.axis]<-112)c.g.position[c.axis]=112}
- for(const w of walkers){const p=w.person;p.position[w.axis]+=w.dir*w.speed*dt;if(p.position[w.axis]>104)p.position[w.axis]=-104;if(p.position[w.axis]<-104)p.position[w.axis]=104;w.phase+=dt*7;w.leg1.rotation.x=Math.sin(w.phase)*.48;w.leg2.rotation.x=-Math.sin(w.phase)*.48;w.arm1.rotation.x=-Math.sin(w.phase)*.25;w.arm2.rotation.x=Math.sin(w.phase)*.25;}}renderer.render(scene,camera)}
-orient();animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
+const preview=new THREE.Mesh(new THREE.BoxGeometry(3.7,.08,3.7),new THREE.MeshBasicMaterial({color:0x54ffae,transparent:true,opacity:.3,depthWrite:false}));preview.position.y=.08;scene.add(preview);
+function updateStats(){document.querySelector('#money').textContent=money.toLocaleString('ru-RU');document.querySelector('#count').textContent=objects.length;document.querySelector('#people').textContent=objects.reduce((a,o)=>a+people[o.type],0)}
+function toast(s){const e=document.querySelector('#toast');e.textContent=s;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1700)}
+function choose(t){selected=t;erase=false;document.querySelectorAll('.item').forEach(b=>b.classList.toggle('active',b.dataset.type===t));document.querySelector('#hint').textContent='Выбрано: '+({house:'Дом',tower:'Башня',office:'Офис',park:'Парк',road:'Дорога',power:'Электростанция',water:'Водонапорная башня'}[t])+' · коснись свободного участка'}
+document.querySelectorAll('.item').forEach(b=>b.onclick=()=>choose(b.dataset.type));
+function pointerToTile(e){const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);if(raycaster.ray.intersectPlane(plane,hit)){const x=Math.round(hit.x/tile),z=Math.round(hit.z/tile);return {x,z}}return null}
+function updatePreview(e){const p=pointerToTile(e);if(!p||Math.abs(p.x)>limit||Math.abs(p.z)>limit){preview.visible=false;return}preview.visible=true;preview.position.set(p.x*tile,.08,p.z*tile);preview.material.color.set(occupied.has(key(p.x,p.z))?0xff5555:0x54ffae)}
+let lastTouch=null,dragging=false,moved=false;
+renderer.domElement.addEventListener('pointerdown',e=>{if(!started)return;lastTouch={x:e.clientX,y:e.clientY};dragging=true;moved=false;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!started)return;if(dragging&&lastTouch){const dx=e.clientX-lastTouch.x,dy=e.clientY-lastTouch.y;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(moved){camera.position.x-=dx*.055;camera.position.z-=dy*.055;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-42,42);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-42,42);lastTouch={x:e.clientX,y:e.clientY}}}updatePreview(e)});
+renderer.domElement.addEventListener('pointerup',e=>{if(!started)return;dragging=false;if(moved)return;const p=pointerToTile(e);if(!p||Math.abs(p.x)>limit||Math.abs(p.z)>limit)return;const k=key(p.x,p.z),old=occupied.get(k);if(erase){if(old){scene.remove(old.mesh);occupied.delete(k);const i=objects.indexOf(old);if(i>=0)objects.splice(i,1);money+=Math.floor(costs[old.type]*.35);updateStats();toast('Объект убран · часть средств возвращена')}else toast('Здесь пусто');return}if(old){toast('Этот участок уже занят');return}const cost=costs[selected];if(money<cost){toast('Недостаточно денег!');return}const mesh=createBuilding(selected,p.x,p.z,rotation);const item={x:p.x,z:p.z,type:selected,mesh};occupied.set(k,item);objects.push(item);money-=cost;updateStats();toast('Построено: '+selected+' · −'+cost)});
+document.querySelector('#rotate').onclick=()=>{rotation+=Math.PI/2;toast('Поворот объекта: '+Math.round(rotation*180/Math.PI)+'°')};
+document.querySelector('#bulldoze').onclick=()=>{erase=!erase;document.querySelector('#bulldoze').style.background=erase?'#a4473f':'#12232be8';toast(erase?'Режим удаления включён':'Режим строительства')};
+document.querySelector('#save').onclick=()=>{const data={money,objects:objects.map(o=>({x:o.x,z:o.z,type:o.type,rotation:o.mesh.rotation.y}))};localStorage.setItem('shohin-build-city',JSON.stringify(data));toast('Город сохранён на этом телефоне')};
+function clearCity(){for(const o of objects)scene.remove(o.mesh);objects.length=0;occupied.clear();money=12000;updateStats()}
+document.querySelector('#reset').onclick=()=>{if(confirm('Начать новый город? Текущий город будет очищен.')){clearCity();toast('Новый пустой участок готов')}};
+function loadCity(){try{const d=JSON.parse(localStorage.getItem('shohin-build-city')||'null');if(!d)return;money=d.money??12000;for(const o of d.objects||[]){if(occupied.has(key(o.x,o.z)))continue;const mesh=createBuilding(o.type,o.x,o.z,o.rotation||0),item={...o,mesh};occupied.set(key(o.x,o.z),item);objects.push(item)}updateStats();toast('Твой город восстановлен')}catch(e){toast('Не удалось загрузить сохранение')}}
+document.querySelector('#start').onclick=()=>{started=true;document.querySelector('#intro').style.display='none';loadCity();toast('Выбери первое здание и построй свой город!')};
+let pinch=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2)pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const n=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);camera.position.multiplyScalar(pinch/n);pinch=n;camera.position.y=THREE.MathUtils.clamp(camera.position.y,24,85)}},{passive:true});
+function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
 </script></body></html>
