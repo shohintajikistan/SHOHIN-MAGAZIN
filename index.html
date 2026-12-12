@@ -62,40 +62,19 @@ window.addEventListener('keydown',e=>{if(!panel.classList.contains('show'))retur
 })();</script>
 <script>
 const items=[
-{id:1,n:'Яблоки к<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-(()=>{
-const $=id=>document.getElementById(id),panel=$('walk360'),view=$('walkView'),canvas=$('store3d');let R,S,C,yaw=0,pitch=0,drag=false,lx=0,ly=0,ready=false,raf;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65});
-function cube(w,h,d,c,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;S.add(o);return o}
-function tag(t){let c=document.createElement('canvas');c.width=512;c.height=128;let x=c.getContext('2d');x.fillStyle='#17452f';x.fillRect(0,0,512,128);x.fillStyle='#e1efa9';x.font='bold 48px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(t,256,65);let m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)});return m}
-function productLabel(text,bg){let c=document.createElement('canvas');c.width=256;c.height=256;let q=c.getContext('2d');q.fillStyle=bg;q.fillRect(0,0,256,256);q.fillStyle='#fff';q.font='bold 28px Arial';q.textAlign='center';q.fillText(text,128,135);q.fillStyle='#ffffffaa';q.fillRect(20,190,216,8);let tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex}
-function packageItem(x,y,z,type,index){let palette=['#e34b3d','#e7b52e','#559b58','#477fb5','#d66b9c','#f0e7d4','#9b6b42'],col=palette[index%palette.length],obj;
-if(type===0){obj=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.42,20),M(col));let neck=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.09,16),M('#eee8d6'));neck.position.y=.245;obj.add(neck);let cap=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.045,16),M('#f5d75c'));cap.position.y=.31;obj.add(cap)}
-else if(type===1){obj=new THREE.Mesh(new THREE.BoxGeometry(.27,.38,.22),M(col));let top=new THREE.Mesh(new THREE.BoxGeometry(.2,.035,.18),M('#e9e3d5'));top.position.y=.2;obj.add(top)}
-else if(type===2){obj=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.32,24),M(col));let rim=new THREE.Mesh(new THREE.CylinderGeometry(.132,.132,.025,24),M('#c7cbd0'));rim.position.y=.17;obj.add(rim)}
-else if(type===3){obj=new THREE.Mesh(new THREE.SphereGeometry(.17,18,14),M(col));obj.scale.set(1,1.15,.9)}
-else{obj=new THREE.Mesh(new THREE.BoxGeometry(.3,.27,.25),M(col))}
-obj.position.set(x,y,z);obj.castShadow=true;obj.receiveShadow=true;S.add(obj);
-if(type<3){let face=new THREE.Mesh(new THREE.PlaneGeometry(.19,.13),new THREE.MeshBasicMaterial({map:productLabel(['FRESH','MILK','SHOHIN','JUICE','BEST'][index%5],col)}));face.position.set(x,y,z+.116);S.add(face)}
-if(type===3){let stem=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.07,8),M('#52783c'));stem.position.set(x,y+.18,z);S.add(stem)}
-}
-function shelf(x,z,side,n){cube(2.2,2.3,.16,'#81532f',x,1.2,z);for(let r=0;r<4;r++){cube(2.25,.09,.78,'#d2ae7a',x,.35+r*.53,z+side*.36);cube(2.25,.035,.06,'#f0d7a5',x,.41+r*.53,z+side*.72)}for(let r=0;r<3;r++)for(let i=0;i<7;i++){let type=(i+r+n)%5;packageItem(x-.9+i*.3,.58+r*.53,z+side*.43,type,i+r+n)}let t=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.32),tag(['ФРУКТЫ И ОВОЩИ','МОЛОЧНЫЕ ПРОДУКТЫ','СЛАДОСТИ И БАКАЛЕЯ','НАПИТКИ','ХЛЕБ И ВЫПЕЧКА','ТОВАРЫ ДЛЯ ДОМА'][n%6]));t.position.set(x,2.55,z+side*.78);S.add(t)}
-function init(){R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.setSize(view.clientWidth,view.clientHeight,false);R.shadowMap.enabled=true;R.outputColorSpace=THREE.SRGBColorSpace;S=new THREE.Scene();S.background=new THREE.Color('#c8e2e9');S.fog=new THREE.Fog('#dce4dc',20,38);C=new THREE.PerspectiveCamera(70,view.clientWidth/view.clientHeight,.1,100);C.position.set(0,1.65,9);S.add(new THREE.HemisphereLight('#fff4df','#65775d',2));let sun=new THREE.DirectionalLight('#fff0d8',2.5);sun.position.set(-5,12,8);sun.castShadow=true;S.add(sun);
-cube(20,.25,30,'#d7cbb5',0,-.2,-4);cube(20,5,.4,'#e9e3d5',0,2.4,-19);cube(.4,5,30,'#e2ddcf',-10,2.4,-4);cube(.4,5,30,'#e2ddcf',10,2.4,-4);cube(20,.25,30,'#eeeadd',0,5,-4);cube(20,.3,.5,'#17452f',0,4.7,-19);let t=new THREE.Mesh(new THREE.PlaneGeometry(7,1),tag('SHOHIN FRESH MARKET'));t.position.set(0,3.7,-18.78);S.add(t);
-for(let r=0;r<3;r++){let z=-1-r*5;shelf(-6.7,z,1,r);shelf(-3.7,z,1,r+1);shelf(3.7,z,-1,r+2);shelf(6.7,z,-1,r+3)}
-for(let i=0;i<3;i++){let z=5-i*4;cube(1.3,2,.9,'#8fb4b8',9,1,z);cube(1.18,1.6,.08,'#d9eeee',9,1.1,z+.5);for(let j=0;j<4;j++)cube(.24,.4,.22,['#e2c13c','#e8e4d8','#6796bd','#cf8953'][j],8.6+(j%2)*.4,.6+Math.floor(j/2)*.7,z+.57)}
-for(let z=7;z>-18;z-=5)for(let x of [-6,0,6]){cube(2,.08,.6,'#fff5d9',x,4.8,z);let l=new THREE.PointLight('#fff0d2',18,9);l.position.set(x,4.4,z);S.add(l)}
-for(let i=0;i<3;i++){let x=-6+i*6;cube(3.3,.85,2,'#99683f',x,.45,3);for(let n=0;n<21;n++){let fruit=n%3,colors=['#d84a37','#e4b63b','#5e9a48'],o=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),M(colors[fruit]));o.scale.set(fruit===1?.86:1,fruit===0?1.08:1,fruit===2?.92:1);o.position.set(x-1.2+(n%7)*.39,1.05+Math.floor(n/7)*.07,2.3+Math.floor(n/7)*.43);o.castShadow=true;S.add(o);if(fruit===2){let stem=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.07,8),M('#52783c'));stem.position.set(o.position.x,o.position.y+.2,o.position.z);S.add(stem)}}}
-ready=true;resize();loop()}
-function resize(){if(!R||!C)return;C.aspect=view.clientWidth/view.clientHeight;C.updateProjectionMatrix();R.setSize(view.clientWidth,view.clientHeight,false)}
-function draw(){C.rotation.order='YXZ';C.rotation.y=yaw;C.rotation.x=pitch;C.position.x=clamp(C.position.x,-8.7,8.7);C.position.z=clamp(C.position.z,-17,8.5);$('walkCompass').textContent='3D · '+Math.round((yaw*180/Math.PI+360)%360)+'°'}
-function loop(){raf=requestAnimationFrame(loop);R.render(S,C)}
-function show(){panel.classList.add('show');document.body.style.overflow='hidden';if(!ready)init();else resize();draw()}function hide(){panel.classList.remove('show');document.body.style.overflow='';cancelAnimationFrame(raf)}
-$('open360').onclick=show;$('walkClose').onclick=hide;$('walkLeft').onclick=()=>{yaw+=.45;draw()};$('walkRight').onclick=()=>{yaw-=.45;draw()};$('walkForward').onclick=()=>{C.position.x-=Math.sin(yaw)*1.1;C.position.z-=Math.cos(yaw)*1.1;draw()};$('walkBack').onclick=()=>{C.position.x+=Math.sin(yaw)*1.1;C.position.z+=Math.cos(yaw)*1.1;draw()};$('walkShop').onclick=()=>{hide();$('catalog').scrollIntoView({behavior:'smooth'})};
-view.onpointerdown=e=>{drag=true;lx=e.clientX;ly=e.clientY;view.setPointerCapture(e.pointerId)};view.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-lx)*.0045;pitch=clamp(pitch-(e.clientY-ly)*.003,-.5,.5);lx=e.clientX;ly=e.clientY;draw()};view.onpointerup=view.onpointercancel=()=>drag=false;window.addEventListener('resize',resize);window.addEventListener('keydown',e=>{if(!panel.classList.contains('show'))return;if(e.key==='Escape')hide();if(e.key==='ArrowLeft')$('walkLeft').click();if(e.key==='ArrowRight')$('walkRight').click();if(e.key==='ArrowUp')$('walkForward').click();if(e.key==='ArrowDown')$('walkBack').click()});
-})();
-</script>да питьевая',cat:'Напитки',w:'1,5 литра',p:4,img:'https://images.unsplash.com/photo-1523362628745-0c100150b504?w=500&auto=format&fit=crop&q=80'},{id:15,n:'Макароны',cat:'Бакалея',w:'500 г',p:8,img:'https://images.unsplash.com/photo-1551462147-ff29053bfc14?w=500&auto=format&fit=crop&q=80'},{id:16,n:'Печенье',cat:'Сладости',w:'300 г',p:10,img:'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=500&auto=format&fit=crop&q=80'});items.push(
+{id:1,n:'Яблоки',cat:'Фрукты',w:'1 кг',p:10,img:'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=500&auto=format&fit=crop&q=80'},
+{id:2,n:'Бананы',cat:'Фрукты',w:'1 кг',p:12,img:'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=500&auto=format&fit=crop&q=80'},
+{id:3,n:'Помидоры',cat:'Овощи',w:'1 кг',p:9,img:'https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=500&auto=format&fit=crop&q=80'},
+{id:4,n:'Огурцы',cat:'Овощи',w:'1 кг',p:7,img:'https://images.unsplash.com/photo-1604977042946-1eecc30f269e?w=500&auto=format&fit=crop&q=80'},
+{id:5,n:'Молоко',cat:'Молочные',w:'1 литр',p:12,img:'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=500&auto=format&fit=crop&q=80'},
+{id:6,n:'Сыр',cat:'Молочные',w:'200 г',p:24,img:'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=500&auto=format&fit=crop&q=80'},
+{id:7,n:'Хлеб',cat:'Выпечка',w:'1 шт.',p:5,img:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500&auto=format&fit=crop&q=80'},
+{id:8,n:'Картофель',cat:'Овощи',w:'1 кг',p:4,img:'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=500&auto=format&fit=crop&q=80'},
+{id:9,n:'Мандарины',cat:'Фрукты',w:'1 кг',p:15,img:'https://images.unsplash.com/photo-1547514701-42782101795e?w=500&auto=format&fit=crop&q=80'},
+{id:10,n:'Йогурт',cat:'Молочные',w:'250 г',p:7,img:'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&auto=format&fit=crop&q=80'},
+{id:11,n:'Шоколад',cat:'Сладости',w:'100 г',p:9,img:'https://images.unsplash.com/photo-1548907040-4d42c4e9b9b4?w=500&auto=format&fit=crop&q=80'},
+{id:12,n:'Сок',cat:'Напитки',w:'1 литр',p:11,img:'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=500&auto=format&fit=crop&q=80'},
+{id:13,n:'Вода питьевая',cat:'Напитки',w:'1,5 литра',p:4,img:'https://images.unsplash.com/photo-1523362628745-0c100150b504?w=500&auto=format&fit=crop&q=80'},{id:15,n:'Макароны',cat:'Бакалея',w:'500 г',p:8,img:'https://images.unsplash.com/photo-1551462147-ff29053bfc14?w=500&auto=format&fit=crop&q=80'},{id:16,n:'Печенье',cat:'Сладости',w:'300 г',p:10,img:'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=500&auto=format&fit=crop&q=80'});items.push(
 {id:17,n:'Яйца куриные',cat:'Яйца',w:'10 шт.',p:18,img:'https://images.unsplash.com/photo-1506976785307-8732e854ad03?w=500&auto=format&fit=crop&q=80'},
 {id:18,n:'Масло сливочное',cat:'Молочные',w:'200 г',p:18,img:'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=500&auto=format&fit=crop&q=80'},
 {id:19,n:'Кефир',cat:'Молочные',w:'1 литр',p:10,img:'https://images.unsplash.com/photo-1571212515416-fca8b7b3a6c8?w=500&auto=format&fit=crop&q=80'},
@@ -144,4 +123,38 @@ $('detailAdd').onclick=()=>{const id=+$('detailAdd').dataset.id;cart[id]=(cart[i
 $('orderForm').addEventListener('submit',()=>{localStorage.removeItem('shohin-cart')});
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installApp').style.display='block'});$('installApp').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installApp').style.display='none'};
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+(()=>{
+const $=id=>document.getElementById(id),panel=$('walk360'),view=$('walkView'),canvas=$('store3d');let R,S,C,yaw=0,pitch=0,drag=false,lx=0,ly=0,ready=false,raf;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65});
+function cube(w,h,d,c,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;S.add(o);return o}
+function tag(t){let c=document.createElement('canvas');c.width=512;c.height=128;let x=c.getContext('2d');x.fillStyle='#17452f';x.fillRect(0,0,512,128);x.fillStyle='#e1efa9';x.font='bold 48px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(t,256,65);let m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)});return m}
+function productLabel(text,bg){let c=document.createElement('canvas');c.width=256;c.height=256;let q=c.getContext('2d');q.fillStyle=bg;q.fillRect(0,0,256,256);q.fillStyle='#fff';q.font='bold 28px Arial';q.textAlign='center';q.fillText(text,128,135);q.fillStyle='#ffffffaa';q.fillRect(20,190,216,8);let tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex}
+function packageItem(x,y,z,type,index){let palette=['#e34b3d','#e7b52e','#559b58','#477fb5','#d66b9c','#f0e7d4','#9b6b42'],col=palette[index%palette.length],obj;
+if(type===0){obj=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.42,20),M(col));let neck=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.09,16),M('#eee8d6'));neck.position.y=.245;obj.add(neck);let cap=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.045,16),M('#f5d75c'));cap.position.y=.31;obj.add(cap)}
+else if(type===1){obj=new THREE.Mesh(new THREE.BoxGeometry(.27,.38,.22),M(col));let top=new THREE.Mesh(new THREE.BoxGeometry(.2,.035,.18),M('#e9e3d5'));top.position.y=.2;obj.add(top)}
+else if(type===2){obj=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.32,24),M(col));let rim=new THREE.Mesh(new THREE.CylinderGeometry(.132,.132,.025,24),M('#c7cbd0'));rim.position.y=.17;obj.add(rim)}
+else if(type===3){obj=new THREE.Mesh(new THREE.SphereGeometry(.17,18,14),M(col));obj.scale.set(1,1.15,.9)}
+else{obj=new THREE.Mesh(new THREE.BoxGeometry(.3,.27,.25),M(col))}
+obj.position.set(x,y,z);obj.castShadow=true;obj.receiveShadow=true;S.add(obj);
+if(type<3){let face=new THREE.Mesh(new THREE.PlaneGeometry(.19,.13),new THREE.MeshBasicMaterial({map:productLabel(['FRESH','MILK','SHOHIN','JUICE','BEST'][index%5],col)}));face.position.set(x,y,z+.116);S.add(face)}
+if(type===3){let stem=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.07,8),M('#52783c'));stem.position.set(x,y+.18,z);S.add(stem)}
+}
+function shelf(x,z,side,n){cube(2.2,2.3,.16,'#81532f',x,1.2,z);for(let r=0;r<4;r++){cube(2.25,.09,.78,'#d2ae7a',x,.35+r*.53,z+side*.36);cube(2.25,.035,.06,'#f0d7a5',x,.41+r*.53,z+side*.72)}for(let r=0;r<3;r++)for(let i=0;i<7;i++){let type=(i+r+n)%5;packageItem(x-.9+i*.3,.58+r*.53,z+side*.43,type,i+r+n)}let t=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.32),tag(['ФРУКТЫ И ОВОЩИ','МОЛОЧНЫЕ ПРОДУКТЫ','СЛАДОСТИ И БАКАЛЕЯ','НАПИТКИ','ХЛЕБ И ВЫПЕЧКА','ТОВАРЫ ДЛЯ ДОМА'][n%6]));t.position.set(x,2.55,z+side*.78);S.add(t)}
+function init(){R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.setSize(view.clientWidth,view.clientHeight,false);R.shadowMap.enabled=true;R.outputColorSpace=THREE.SRGBColorSpace;S=new THREE.Scene();S.background=new THREE.Color('#c8e2e9');S.fog=new THREE.Fog('#dce4dc',20,38);C=new THREE.PerspectiveCamera(70,view.clientWidth/view.clientHeight,.1,100);C.position.set(0,1.65,9);S.add(new THREE.HemisphereLight('#fff4df','#65775d',2));let sun=new THREE.DirectionalLight('#fff0d8',2.5);sun.position.set(-5,12,8);sun.castShadow=true;S.add(sun);
+cube(20,.25,30,'#d7cbb5',0,-.2,-4);cube(20,5,.4,'#e9e3d5',0,2.4,-19);cube(.4,5,30,'#e2ddcf',-10,2.4,-4);cube(.4,5,30,'#e2ddcf',10,2.4,-4);cube(20,.25,30,'#eeeadd',0,5,-4);cube(20,.3,.5,'#17452f',0,4.7,-19);let t=new THREE.Mesh(new THREE.PlaneGeometry(7,1),tag('SHOHIN FRESH MARKET'));t.position.set(0,3.7,-18.78);S.add(t);
+for(let r=0;r<3;r++){let z=-1-r*5;shelf(-6.7,z,1,r);shelf(-3.7,z,1,r+1);shelf(3.7,z,-1,r+2);shelf(6.7,z,-1,r+3)}
+for(let i=0;i<3;i++){let z=5-i*4;cube(1.3,2,.9,'#8fb4b8',9,1,z);cube(1.18,1.6,.08,'#d9eeee',9,1.1,z+.5);for(let j=0;j<4;j++)cube(.24,.4,.22,['#e2c13c','#e8e4d8','#6796bd','#cf8953'][j],8.6+(j%2)*.4,.6+Math.floor(j/2)*.7,z+.57)}
+for(let z=7;z>-18;z-=5)for(let x of [-6,0,6]){cube(2,.08,.6,'#fff5d9',x,4.8,z);let l=new THREE.PointLight('#fff0d2',18,9);l.position.set(x,4.4,z);S.add(l)}
+for(let i=0;i<3;i++){let x=-6+i*6;cube(3.3,.85,2,'#99683f',x,.45,3);for(let n=0;n<21;n++){let fruit=n%3,colors=['#d84a37','#e4b63b','#5e9a48'],o=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),M(colors[fruit]));o.scale.set(fruit===1?.86:1,fruit===0?1.08:1,fruit===2?.92:1);o.position.set(x-1.2+(n%7)*.39,1.05+Math.floor(n/7)*.07,2.3+Math.floor(n/7)*.43);o.castShadow=true;S.add(o);if(fruit===2){let stem=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.07,8),M('#52783c'));stem.position.set(o.position.x,o.position.y+.2,o.position.z);S.add(stem)}}}
+ready=true;resize();loop()}
+function resize(){if(!R||!C)return;C.aspect=view.clientWidth/view.clientHeight;C.updateProjectionMatrix();R.setSize(view.clientWidth,view.clientHeight,false)}
+function draw(){C.rotation.order='YXZ';C.rotation.y=yaw;C.rotation.x=pitch;C.position.x=clamp(C.position.x,-8.7,8.7);C.position.z=clamp(C.position.z,-17,8.5);$('walkCompass').textContent='3D · '+Math.round((yaw*180/Math.PI+360)%360)+'°'}
+function loop(){raf=requestAnimationFrame(loop);R.render(S,C)}
+function show(){panel.classList.add('show');document.body.style.overflow='hidden';if(!ready)init();else resize();draw()}function hide(){panel.classList.remove('show');document.body.style.overflow='';cancelAnimationFrame(raf)}
+$('open360').onclick=show;$('walkClose').onclick=hide;$('walkLeft').onclick=()=>{yaw+=.45;draw()};$('walkRight').onclick=()=>{yaw-=.45;draw()};$('walkForward').onclick=()=>{C.position.x-=Math.sin(yaw)*1.1;C.position.z-=Math.cos(yaw)*1.1;draw()};$('walkBack').onclick=()=>{C.position.x+=Math.sin(yaw)*1.1;C.position.z+=Math.cos(yaw)*1.1;draw()};$('walkShop').onclick=()=>{hide();$('catalog').scrollIntoView({behavior:'smooth'})};
+view.onpointerdown=e=>{drag=true;lx=e.clientX;ly=e.clientY;view.setPointerCapture(e.pointerId)};view.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-lx)*.0045;pitch=clamp(pitch-(e.clientY-ly)*.003,-.5,.5);lx=e.clientX;ly=e.clientY;draw()};view.onpointerup=view.onpointercancel=()=>drag=false;window.addEventListener('resize',resize);window.addEventListener('keydown',e=>{if(!panel.classList.contains('show'))return;if(e.key==='Escape')hide();if(e.key==='ArrowLeft')$('walkLeft').click();if(e.key==='ArrowRight')$('walkRight').click();if(e.key==='ArrowUp')$('walkForward').click();if(e.key==='ArrowDown')$('walkBack').click()});
+})();
 </script></body></html>
