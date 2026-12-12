@@ -46,7 +46,7 @@ import * as THREE from 'three';
 const $=s=>document.querySelector(s), scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9dc7d5);scene.fog=new THREE.Fog(0x9dc7d5,115,280);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,600);
-let target=new THREE.Vector3(0,0,0),yaw=.72,pitch=.72,dist=105,explore=false,day=true,selected='house',style='modern',money=18000,tax=10,level=1,xp=0,population=0,buildings=[],roads=[],walkers=[],cars=[],soundOn=true;
+let target=new THREE.Vector3(0,0,0),yaw=.72,pitch=.72,dist=105,explore=false,day=true,selected='house',style='modern',money=18000,tax=10,level=1,xp=0,population=0,buildings=[],roads=[],walkers=[],cars=[],constructionSites=[],soundOn=true;
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;$('#world').appendChild(renderer.domElement);
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const M={grass:mat(0x6e9854,1),road:mat(0x343d40,1),side:mat(0xbab9a5),line:mat(0xf3e2a3),glass:mat(0x80b6c5,.25,.25),leaf:mat(0x3f814b),trunk:mat(0x765038),white:mat(0xe9e2cf),gold:mat(0xc49a51,.4,.55),dark:mat(0x303b3d)};
@@ -90,6 +90,36 @@ else{
 }
 group.position.set(x,y,z);group.userData={type,x,z,w,d};scene.add(group);buildings.push(group);return group}
 function road(x,z){const y=height(x,z);const g=new THREE.Group();const curb=new THREE.Mesh(new THREE.BoxGeometry(8,.28,8),M.side);curb.position.y=.15;g.add(curb);const asphalt=new THREE.Mesh(new THREE.BoxGeometry(7.3,.18,7.3),M.road);asphalt.position.y=.32;g.add(asphalt);const dashMat=M.line;for(let i=-2;i<=2;i++){const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.04,1.1),dashMat);dash.position.set(0,.43,i*1.4);g.add(dash)}g.position.set(x,y,z);scene.add(g);roads.push(g);return g}
+
+function startConstruction(buildingGroup){
+ const {x,z,w,d}=buildingGroup.userData, site=new THREE.Group(), y=height(x,z);
+ buildingGroup.scale.y=.035;
+ const steel=mat(0xe1a93b,.55,.35), darkSteel=mat(0x59656a,.7,.25), scaffold=mat(0xb8c4c3,.65,.35);
+ // Temporary safety fence and scaffolding around the future building.
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,Math.max(5,buildingGroup.userData.h||12),6),scaffold);
+  pole.position.set(sx*(w/2+.8),Math.max(5,(buildingGroup.userData.h||12))/2,sz*(d/2+.8));site.add(pole);
+ }
+ for(let yy=2.5;yy<(buildingGroup.userData.h||12);yy+=2.5){
+  const rail1=new THREE.Mesh(new THREE.BoxGeometry(w+2,.09,.09),scaffold);rail1.position.set(0,yy,-d/2-.8);site.add(rail1);
+  const rail2=rail1.clone();rail2.position.z=d/2+.8;site.add(rail2);
+  const rail3=new THREE.Mesh(new THREE.BoxGeometry(.09,.09,d+2),scaffold);rail3.position.set(-w/2-.8,yy,0);site.add(rail3);
+  const rail4=rail3.clone();rail4.position.x=w/2+.8;site.add(rail4);
+ }
+ // Tower crane: mast, rotating boom, counterweight and animated lifting cable.
+ const crane=new THREE.Group();crane.position.set(w/2+5,0,d/2+3);
+ const mast=new THREE.Mesh(new THREE.BoxGeometry(.75,22,.75),steel);mast.position.y=11;crane.add(mast);
+ for(let yy=2;yy<21;yy+=3){const brace=new THREE.Mesh(new THREE.BoxGeometry(1.1,.12,1.1),darkSteel);brace.position.y=yy;crane.add(brace)}
+ const jib=new THREE.Group();jib.position.y=21.5;crane.add(jib);
+ const boom=new THREE.Mesh(new THREE.BoxGeometry(20,.42,.48),steel);boom.position.x=8.5;jib.add(boom);
+ const counter=new THREE.Mesh(new THREE.BoxGeometry(3,1,1.2),darkSteel);counter.position.x=-3;jib.add(counter);
+ const cab=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.5,1.5),mat(0x4e8290,.45,.25));cab.position.set(1,1,0);jib.add(cab);
+ const cable=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,5,6),darkSteel);cable.position.set(15,-2.5,0);jib.add(cable);
+ const hook=new THREE.Mesh(new THREE.TorusGeometry(.32,.09,6,10),steel);hook.position.set(15,-5.1,0);jib.add(hook);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(2.5,.45,2.5),darkSteel);base.position.y=.25;crane.add(base);
+ site.add(crane);site.position.set(x,y,z);scene.add(site);
+ constructionSites.push({group:buildingGroup,site,crane,jib,cable,hook,start:performance.now(),duration:18000,x,z});
+}
 function makeCar(){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(1.6,.65,3),mat([0xc64f3f,0x3c83a0,0xe0bd58,0xe5e5dc][Math.floor(Math.random()*4)]));body.position.y=.65;g.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.25,.65,1.5),M.glass);cabin.position.set(0,1.25,-.15);g.add(cabin);const wheels=[];for(const x of [-.85,.85])for(const z of [-.9,.9]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.18,10),M.dark);w.rotation.z=Math.PI/2;w.position.set(x,.35,z);g.add(w);wheels.push(w)}g.userData.wheels=wheels;scene.add(g);return g}
 for(let i=0;i<8;i++){const c=makeCar();const z=-48+i*13.5;c.position.set(0,height(0,z)+.4,z);cars.push(c)}
 function person(x,z){const g=new THREE.Group(),skin=mat(0xd3a17d),shirt=mat([0x3e7895,0xb66d43,0x56845e,0x8a6d9e][Math.floor(Math.random()*4)]);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.65,3,6),shirt);body.position.y=1;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),skin);head.position.y=1.58;g.add(head);g.position.set(x,height(x,z),z);scene.add(g);g.userData={x,z,phase:Math.random()*6};walkers.push(g)}
@@ -100,7 +130,7 @@ const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),groundPlane=new THRE
 function toast(t){$('#toast').textContent=t;$('#toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.opacity=0,1900)}
 const costs={house:800,tower:2200,office:1800,road:120,park:500,shop:950,school:1400,hospital:2400,factory:2600,station:4200,monument:1800,lake:700};
 function updateUI(){const built=buildings.length+roads.length;$('#money').textContent=Math.floor(money);$('#count').textContent=built;$('#people').textContent=population;const needed=3+level*2;$('#level').textContent='УРОВЕНЬ '+level;$('#goal').textContent='Построй '+needed+' объекта для следующего уровня';$('#goalnum').textContent=Math.min(xp,needed)+'/'+needed;$('#xpfill').style.width=(Math.min(xp,needed)/needed*100)+'%'}
-function buildAt(x,z){x=Math.round(x/8)*8;z=Math.round(z/8)*8;if(Math.abs(x)>100||Math.abs(z)>100){toast('Это край доступной территории');return}if(Math.abs(x)<12&&Math.abs(z)<12){toast('Оставим центральную площадь свободной');return}if(buildings.some(b=>Math.hypot(b.userData.x-x,b.userData.z-z)<9)||roads.some(r=>Math.hypot(r.position.x-x,r.position.z-z)<7)){toast('Это место уже занято');return}const cost=costs[selected]||500;if(money<cost){toast('Недостаточно средств');return}money-=cost;if(selected==='road')road(x,z);else building(selected,x,z);if(['house','tower','office','shop'].includes(selected))population+=selected==='house'?4:8;xp++;const needed=3+level*2;if(xp>=needed){xp=0;level++;money+=1500+level*300;toast('🎉 Новый уровень! Бонус получен')}else toast('Построено! −'+cost+' монет');updateUI();save(false)}
+function buildAt(x,z){x=Math.round(x/8)*8;z=Math.round(z/8)*8;if(Math.abs(x)>100||Math.abs(z)>100){toast('Это край доступной территории');return}if(Math.abs(x)<12&&Math.abs(z)<12){toast('Оставим центральную площадь свободной');return}if(buildings.some(b=>Math.hypot(b.userData.x-x,b.userData.z-z)<9)||roads.some(r=>Math.hypot(r.position.x-x,r.position.z-z)<7)){toast('Это место уже занято');return}const cost=costs[selected]||500;if(money<cost){toast('Недостаточно средств');return}money-=cost;if(selected==='road')road(x,z);else {const newBuilding=building(selected,x,z);startConstruction(newBuilding)}if(['house','tower','office','shop'].includes(selected))population+=selected==='house'?4:8;xp++;const needed=3+level*2;if(xp>=needed){xp=0;level++;money+=1500+level*300;toast('🎉 Новый уровень! Бонус получен')}else toast('Построено! −'+cost+' монет');updateUI();save(false)}
 function save(show=true){const data={money,level,xp,population,style,buildings:buildings.map(b=>({type:b.userData.type,x:b.userData.x,z:b.userData.z})),roads:roads.map(r=>({x:r.position.x,z:r.position.z}))};localStorage.setItem('sh_build_city_world',JSON.stringify(data));if(show)toast('Мир сохранён на телефоне')}
 function load(){try{const raw=localStorage.getItem('sh_build_city_world');if(!raw)return false;const d=JSON.parse(raw);if(!d)return false;money=d.money||18000;level=d.level||1;xp=d.xp||0;population=d.population||0;style=d.style||'modern';(d.buildings||[]).forEach(b=>building(b.type,b.x,b.z,style));(d.roads||[]).forEach(r=>road(r.x,r.z));document.querySelectorAll('.style').forEach(b=>b.classList.toggle('active',b.dataset.style===style));updateUI();return true}catch(e){console.warn('Save load failed',e);return false}}
 const hasSavedWorld=load();if(!hasSavedWorld){for(let z=-48;z<=48;z+=8)road(0,z);building('house',-16,-16,'victorian');building('shop',16,-16,'modern');building('house',-16,16,'tajik');building('park',16,16,'modern');population=12;updateUI()}
@@ -122,7 +152,7 @@ $('#closepanel').onclick=()=>$('#panel').style.display='none';
 $('#taxminus').onclick=()=>{tax=Math.max(1,tax-1);toast('Налог: '+tax+'%')};$('#taxplus').onclick=()=>{tax=Math.min(25,tax+1);toast('Налог: '+tax+'%')};
 function move(dx,dz){target.x+=dx;target.z+=dz;target.y=height(target.x,target.z);updateCamera()}
 [['up',0,-2],['down',0,2],['left',-2,0],['rightmove',2,0]].forEach(a=>{const b=$('#'+a[0]);b.addEventListener('pointerdown',e=>{e.preventDefault();move(a[1],a[2])})});
-let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now*.001;cars.forEach((c,i)=>{c.position.z+=dt*(i%2?5:-5);if(c.position.z>55)c.position.z=-55;if(c.position.z<-55)c.position.z=55;c.position.y=height(c.position.x,c.position.z)+.2});walkers.forEach((w,i)=>{w.position.x=w.userData.x+Math.sin(t*.35+w.userData.phase)*2;w.position.z=w.userData.z+Math.cos(t*.3+w.userData.phase)*2;w.position.y=height(w.position.x,w.position.z)});renderer.render(scene,camera)}
+let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now*.001;constructionSites.forEach((site,i)=>{const p=Math.min(1,(now-site.start)/site.duration),ease=1-Math.pow(1-p,3);site.group.scale.y=.035+ease*.965;site.jib.rotation.y=Math.sin(t*.55+i)*.22;site.cable.scale.y=.45+Math.sin(t*1.5+i)*.18;site.cable.position.y=-2.5-site.cable.scale.y*2;site.hook.position.y=-5.1-site.cable.scale.y*4;if(p>=1){scene.remove(site.site);constructionSites.splice(i,1)}});cars.forEach((c,i)=>{c.position.z+=dt*(i%2?5:-5);if(c.position.z>55)c.position.z=-55;if(c.position.z<-55)c.position.z=55;c.position.y=height(c.position.x,c.position.z)+.2});walkers.forEach((w,i)=>{w.position.x=w.userData.x+Math.sin(t*.35+w.userData.phase)*2;w.position.z=w.userData.z+Math.cos(t*.3+w.userData.phase)*2;w.position.y=height(w.position.x,w.position.z)});renderer.render(scene,camera)}
 requestAnimationFrame(animate);setInterval(()=>{money+=Math.floor(population*tax/100);updateUI()},12000);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))});
 updateUI();
