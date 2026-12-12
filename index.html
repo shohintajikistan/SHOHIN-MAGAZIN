@@ -89,7 +89,7 @@ else{
  if(type==='factory'){const chimney=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,7,10),mat(0x77736b));chimney.position.set(w*.35,h+3,0);group.add(chimney)}
 }
 group.position.set(x,y,z);group.userData={type,x,z,w,d};scene.add(group);buildings.push(group);return group}
-function road(x,z){const y=height(x,z);const g=new THREE.Group();const curb=new THREE.Mesh(new THREE.BoxGeometry(8,.28,8),M.side);curb.position.y=.15;g.add(curb);const asphalt=new THREE.Mesh(new THREE.BoxGeometry(7.3,.18,7.3),M.road);asphalt.position.y=.32;g.add(asphalt);const dashMat=M.line;for(let i=-2;i<=2;i++){const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.04,1.1),dashMat);dash.position.set(0,.43,i*1.4);g.add(dash)}g.position.set(x,y,z);scene.add(g);roads.push(g);return g}
+function road(x,z){const y=height(x,z);const g=new THREE.Group();const curb=new THREE.Mesh(new THREE.BoxGeometry(8,.28,8),M.side);curb.position.y=.15;g.add(curb);const asphalt=new THREE.Mesh(new THREE.BoxGeometry(7.3,.18,7.3),M.road);asphalt.position.y=.32;g.add(asphalt);const dashMat=M.line;for(let i=-2;i<=2;i++){const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.04,1.1),dashMat);dash.position.set(0,.43,i*1.4);g.add(dash)}g.position.set(x,y,z);scene.add(g);roads.push(g);trafficNodes=roadNodes();return g}
 
 function startConstruction(buildingGroup){
  const {x,z,w,d}=buildingGroup.userData, site=new THREE.Group(), y=height(x,z);
@@ -125,7 +125,7 @@ for(let i=0;i<8;i++){const c=makeCar();cars.push(c)}
 function roadKey(x,z){return Math.round(x/8)+','+Math.round(z/8)}
 function roadNodes(){const nodes=new Map();for(const r of roads){const x=Math.round(r.position.x/8)*8,z=Math.round(r.position.z/8)*8;nodes.set(roadKey(x,z),{x,z,neighbors:[]})}for(const n of nodes.values()){for(const [dx,dz] of [[8,0],[-8,0],[0,8],[0,-8]]){const k=roadKey(n.x+dx,n.z+dz);if(nodes.has(k))n.neighbors.push(nodes.get(k))}}return [...nodes.values()]}
 let trafficNodes=[];
-function chooseNext(node,previous){if(!node||!node.neighbors.length)return null;let choices=node.neighbors.filter(n=>!previous||roadKey(n.x,n.z)!==roadKey(previous.x,previous.z));if(!choices.length)choices=node.neighbors;return choices[Math.floor(Math.random()*choices.length)]}
+function chooseNext(node,previous){if(!node)return null;const fresh=trafficNodes.find(n=>roadKey(n.x,n.z)===roadKey(node.x,node.z));if(fresh)node=fresh;if(!node.neighbors.length)return null;let choices=node.neighbors.filter(n=>!previous||roadKey(n.x,n.z)!==roadKey(previous.x,previous.z));if(!choices.length)choices=node.neighbors;return choices[Math.floor(Math.random()*choices.length)]}
 function setCarSegment(car,from,to){car.userData.from=from;car.userData.to=to;car.userData.t=0}
 function initTraffic(){trafficNodes=roadNodes();if(!trafficNodes.length)return;const line=trafficNodes.slice().sort((a,b)=>a.z-b.z);cars.forEach((car,i)=>{const start=line[Math.min(line.length-1,Math.floor(i*line.length/cars.length))]||trafficNodes[i%trafficNodes.length];const next=chooseNext(start,null);if(next){setCarSegment(car,start,next);car.userData.lane=1;car.position.set(start.x,height(start.x,start.z)+.55,start.z)}})}
 function driveCar(car,dt,now){
@@ -135,7 +135,7 @@ function driveCar(car,dt,now){
  // Follow the vehicle ahead and brake before close encounters.
  for(const other of cars){if(other===car)continue;const od=other.userData;if(!od.from||!od.to)continue;const same=roadKey(od.from.x,od.from.z)===roadKey(a.x,a.z)&&roadKey(od.to.x,od.to.z)===roadKey(b.x,b.z);if(same){const gap=(od.t-d.t)*len;if(gap>0&&gap<8)targetSpeed=Math.min(targetSpeed,Math.max(0,(gap-3)*1.35))}}
  // Keep a safety buffer from other cars even at junctions.
- for(const other of cars){if(other===car)continue;const gap=Math.hypot(other.position.x-car.position.x,other.position.z-car.position.z);if(gap<3.8)targetSpeed=Math.min(targetSpeed,0.5)}
+ for(const other of cars){if(other===car)continue;const gap=Math.hypot(other.position.x-car.position.x,other.position.z-car.position.z);if(gap<1.75)targetSpeed=Math.min(targetSpeed,0.5)}
  d.speed+=Math.max(-14,Math.min(7,(targetSpeed-d.speed)*2.4))*remaining;d.speed=Math.max(0,Math.min(desired,d.speed));
  if(d.speed<.05){remaining=0;break}
  const step=Math.min(1-d.t,d.speed*remaining/len);d.t+=step;remaining-=step*len/Math.max(d.speed,.01);
