@@ -1,229 +1,124 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101b25"><title>BUILD CITY — SHOHIN</title>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14251e"><title>BUILD CITY — SHOHIN</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9dc7d5;color:#fff;font-family:system-ui,Arial;touch-action:none}#world{position:fixed;inset:0}canvas{display:block}
-.panel{background:linear-gradient(145deg,rgba(15,27,46,.9),rgba(25,48,70,.82));border:1px solid rgba(157,207,255,.22);border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(18px)}
-#top{position:fixed;z-index:3;top:env(safe-area-inset-top,8px);left:9px;right:9px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 11px}#brand{font-weight:950;letter-spacing:1.8px;font-size:16px;text-shadow:0 2px 12px #0008}#brand small{display:block;color:#76e7c2;font-size:9px;letter-spacing:2.4px;margin-top:2px}#stats{font-size:11px;color:#dcebe5;text-align:right;line-height:1.5} #progress{position:fixed;z-index:3;top:65px;left:10px;right:10px;padding:8px 11px;background:#12232be8;border:1px solid #ffffff28;border-radius:12px;font-size:10px;color:#eaf4ee}#xpbar{height:5px;background:#ffffff26;border-radius:8px;margin-top:5px;overflow:hidden}#xpfill{height:100%;width:0;background:#51d69d;transition:width .3s}
-#hint{position:fixed;z-index:2;top:111px;left:50%;transform:translateX(-50%);padding:7px 11px;font-size:11px;white-space:nowrap;color:#eaf4ee}
-#styles{position:fixed;z-index:4;left:8px;right:8px;bottom:calc(91px + env(safe-area-inset-bottom));display:flex;justify-content:flex-start;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}#styles::-webkit-scrollbar{display:none} .stylebtn{border:1px solid rgba(255,255,255,.2);background:rgba(13,29,48,.9);color:#eaf5ff;border-radius:13px;padding:11px 14px;font-size:10px;font-weight:850;white-space:nowrap;box-shadow:0 5px 14px #0003}.stylebtn.active{background:linear-gradient(135deg,#35d6b0,#168fba);color:#041c2a;border-color:#a5ffeb;box-shadow:0 0 20px #36d9bb55} #buildbar{position:fixed;z-index:4;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));padding:9px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}#buildbar::-webkit-scrollbar{display:none}.item{flex:0 0 78px;min-height:72px;border:1px solid rgba(255,255,255,.16);border-radius:15px;background:linear-gradient(145deg,#1b344b,#102437);color:#f4faff;font-size:10px;font-weight:750;padding:7px 4px;box-shadow:0 7px 18px #0004}.item b{display:block;font-size:25px;margin-bottom:3px}.item.active{background:linear-gradient(145deg,#38d8b0,#138eb4);border-color:#b2ffed;color:#06202a;transform:translateY(-3px);box-shadow:0 8px 22px #19bda766}
-#actions{position:fixed;z-index:3;right:10px;top:116px;display:flex;flex-direction:column;gap:7px}.action{border:1px solid rgba(255,255,255,.2);background:linear-gradient(145deg,rgba(16,35,57,.94),rgba(24,53,73,.92));color:white;border-radius:13px;padding:11px 12px;font-size:11px;font-weight:850;box-shadow:0 6px 16px #0003}
-#toast{position:fixed;z-index:8;left:50%;bottom:165px;transform:translateX(-50%);padding:9px 13px;background:#10221fee;border:1px solid #ffffff30;border-radius:12px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
-#intro{position:fixed;z-index:10;inset:0;background:linear-gradient(145deg,#0b1c26f5,#164538f0);display:grid;place-items:center;padding:22px;text-align:center}#intro .card{max-width:410px;padding:28px 22px;border-radius:24px;background:#172c34;border:1px solid #ffffff28;box-shadow:0 20px 70px #0008}#intro .emoji{font-size:54px}#intro h1{font-size:43px;line-height:.94;margin:12px 0;letter-spacing:-2px}#intro p{color:#c6d8d2;font-size:14px;line-height:1.6}#start{border:0;border-radius:13px;background:#51d69d;color:#052016;font-weight:950;padding:15px 24px;font-size:15px;margin-top:8px}
-@media(min-width:700px){#buildbar{left:50%;right:auto;transform:translateX(-50%);width:min(760px,95vw);justify-content:center}.item{flex-basis:90px}}
+:root{--glass:rgba(13,29,27,.82);--line:rgba(255,255,255,.17);--mint:#77e0b3}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#91b9c6;color:#fff;font-family:system-ui,-apple-system,Arial;touch-action:none}#world{position:fixed;inset:0}canvas{display:block}
+.panel{background:linear-gradient(145deg,rgba(12,29,28,.91),rgba(27,51,42,.82));border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0004;backdrop-filter:blur(14px)}
+#top{position:fixed;z-index:4;top:env(safe-area-inset-top,7px);left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;gap:8px}
+#brand{font-size:15px;font-weight:1000;letter-spacing:1.7px}#brand small{display:block;font-size:8px;letter-spacing:2px;color:var(--mint)}
+#stats{text-align:right;font-size:10px;line-height:1.5;color:#e2eee6}
+#mission{position:fixed;z-index:4;top:62px;left:8px;right:8px;padding:8px 10px;font-size:10px;background:#11231edb;border:1px solid #ffffff26;border-radius:12px}
+#xp{height:4px;background:#ffffff26;border-radius:5px;margin-top:5px;overflow:hidden}#xpfill{height:100%;width:0;background:#77e0b3}
+#hint{position:fixed;z-index:3;top:111px;left:50%;transform:translateX(-50%);padding:7px 10px;font-size:10px;white-space:nowrap;pointer-events:none}
+#right{position:fixed;z-index:4;right:8px;top:112px;display:flex;flex-direction:column;gap:6px}
+.action,.style,.item{color:#fff;border:1px solid #ffffff26;background:linear-gradient(145deg,#18352e,#10241f);font-weight:800;box-shadow:0 5px 13px #0003}
+.action{border-radius:12px;padding:9px 10px;font-size:10px}
+#styles{position:fixed;z-index:4;left:7px;right:7px;bottom:calc(91px + env(safe-area-inset-bottom));display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}#styles::-webkit-scrollbar,#buildbar::-webkit-scrollbar{display:none}
+.style{border-radius:11px;padding:9px 11px;font-size:9px;white-space:nowrap}.style.active,.item.active{background:linear-gradient(135deg,#7ce4b6,#30a98d);color:#08241a;border-color:#b5ffdc}
+#buildbar{position:fixed;z-index:4;left:7px;right:7px;bottom:calc(7px + env(safe-area-inset-bottom));display:flex;gap:6px;padding:7px;overflow-x:auto;scrollbar-width:none}
+.item{flex:0 0 68px;min-height:65px;border-radius:13px;padding:5px 3px;font-size:9px}.item b{display:block;font-size:23px;margin-bottom:2px}
+#toast{position:fixed;z-index:10;left:50%;bottom:165px;transform:translateX(-50%);padding:9px 13px;background:#10251fee;border:1px solid #ffffff35;border-radius:12px;font-size:11px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#intro{position:fixed;z-index:20;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:linear-gradient(150deg,#10231ef5,#234f3df2)}#intro .card{width:min(420px,100%);padding:25px 21px;border-radius:24px;background:#172e27;border:1px solid #ffffff30;box-shadow:0 20px 70px #0009}#intro .emoji{font-size:54px}#intro h1{font-size:42px;line-height:.9;letter-spacing:-2px;margin:9px 0}#intro p{font-size:13px;line-height:1.55;color:#d0e1d6}#start{border:0;border-radius:13px;background:#7ce4b6;color:#09251a;padding:14px 22px;font-weight:950;font-size:14px}
+#panel{display:none;position:fixed;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,91vw);padding:17px;color:white}#panel h3{margin:0 0 10px}#panel p{font-size:12px;line-height:1.7;color:#d4e5dc}#panel button{margin:3px}
+#move{display:none;position:fixed;z-index:5;left:14px;bottom:calc(110px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;background:#10251e99;border:1px solid #ffffff40}
+.mv{position:absolute;width:36px;height:36px;border:1px solid #ffffff40;border-radius:11px;background:#24483bd9;color:white;font-size:18px}
+#up{left:38px;top:3px}#down{left:38px;bottom:3px}#left{left:3px;top:38px}#rightmove{right:3px;top:38px}
+@media(min-width:700px){#buildbar{left:50%;right:auto;transform:translateX(-50%);width:min(850px,95vw);justify-content:center}.item{flex-basis:76px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script></head><body>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+</head><body>
 <div id="world"></div>
-<div id="top" class="panel"><div id="brand">BUILD CITY<small>SHOHIN · ГОРОД ТВОЕЙ МЕЧТЫ</small></div><div id="stats">💰 <b id="money">12000</b><br>🏠 <b id="count">0</b> зданий · 👥 <b id="people">0</b></div></div>
-<div id="progress"><div><b id="level">УРОВЕНЬ 1</b> · <span id="mission">Построй 3 дома</span> <span id="missioncount" style="float:right">0/3</span></div><div id="xpbar"><div id="xpfill"></div></div></div><div id="hint" class="panel">Выбери архитектуру, затем здание и коснись участка земли</div><div id="styles"><button class="stylebtn" data-style="victorian">🏛 ВИКТОРИАНСКАЯ</button><button class="stylebtn" data-style="greek">🏺 ГРЕЧЕСКАЯ</button><button class="stylebtn" data-style="persian">🕌 ПЕРСИДСКАЯ</button><button class="stylebtn active" data-style="modern">🏙 MODERN</button><button class="stylebtn" data-style="japanese">🏯 ЯПОНСКАЯ</button><button class="stylebtn" data-style="tajik">🏔 ТАДЖИКСКАЯ</button></div>
-<div id="actions"><button class="action" id="sound">🔊 ЗВУК: ВКЛ</button><button class="action" id="worldmode">☀️ ДЕНЬ · ЛЕТО</button><button class="action" id="economy">📊 ЭКОНОМИКА</button><button class="action" id="rotate">↻ ПОВОРОТ</button><button class="action" id="bulldoze">🛠 УБРАТЬ</button><button class="action" id="save">💾 СОХРАНИТЬ</button><button class="action" id="reset">↺ ЗАНОВО</button></div>
+<div id="top" class="panel"><div id="brand">BUILD CITY<small>SHOHIN · BUILD A LIVING WORLD</small></div><div id="stats">💰 <b id="money">18000</b><br>🏘 <b id="count">0</b> строений · 👥 <b id="people">0</b></div></div>
+<div id="mission"><b id="level">УРОВЕНЬ 1</b> · <span id="goal">Построй 3 дома и 2 дороги</span><span id="goalnum" style="float:right">0/5</span><div id="xp"><div id="xpfill"></div></div></div>
+<div id="hint" class="panel">Выбери объект и нажми на свободное место. Перетаскивай экран, чтобы осмотреть город.</div>
+<div id="right"><button class="action" id="view">👁 ОБЗОР</button><button class="action" id="season">☀️ ДЕНЬ</button><button class="action" id="economy">📊 ГОРОД</button><button class="action" id="sound">🔊 ЗВУК</button><button class="action" id="save">💾 SAVE</button></div>
+<div id="styles"><button class="style" data-style="victorian">🏛 ВИКТОРИЯ</button><button class="style" data-style="greek">🏺 ГРЕЦИЯ</button><button class="style" data-style="persian">🕌 ПЕРСИЯ</button><button class="style active" data-style="modern">🏙 MODERN</button><button class="style" data-style="japanese">🏯 ЯПОНИЯ</button><button class="style" data-style="tajik">🏔 ТАДЖИК</button></div>
 <div id="buildbar" class="panel">
-<button class="item active" data-type="house"><b>🏠</b>Дом<br>800</button><button class="item" data-type="tower"><b>🏢</b>Башня<br>2200</button><button class="item" data-type="office"><b>🏬</b>Офис<br>1800</button><button class="item" data-type="park"><b>🌳</b>Парк<br>500</button><button class="item" data-type="road"><b>🛣️</b>Дорога<br>120</button><button class="item" data-type="power"><b>⚡</b>Электро<br>900</button><button class="item" data-type="water"><b>💧</b>Вода<br>700</button><button class="item" data-type="school"><b>🏫</b>Школа<br>1400</button><button class="item" data-type="hospital"><b>🏥</b>Больница<br>2400</button><button class="item" data-type="fire"><b>🚒</b>Пожарная<br>1600</button><button class="item" data-type="police"><b>🚓</b>Полиция<br>1700</button><button class="item" data-type="stadium"><b>🏟️</b>Стадион<br>3200</button><button class="item" data-type="university"><b>🎓</b>Университет<br>3800</button><button class="item" data-type="monument"><b>🗽</b>Монумент<br>2000</button><button class="item" data-type="factory"><b>🏭</b>Фабрика<br>2600</button><button class="item" data-type="bus"><b>🚌</b>Автобус<br>1200</button><button class="item" data-type="train"><b>🚉</b>Вокзал<br>5200</button><button class="item" data-type="airport"><b>✈️</b>Аэропорт<br>9000</button></div>
-<div id="toast"></div><div id="economypanel" class="panel" style="display:none;position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,90vw);padding:18px;color:white"><b style="font-size:17px">📊 ЭКОНОМИКА ГОРОДА</b><p id="econinfo" style="font-size:12px;line-height:1.7"></p><button class="action" id="taxdown">− НАЛОГ</button> <button class="action" id="taxup">+ НАЛОГ</button> <button class="action" id="econclose">ЗАКРЫТЬ</button></div>
-<div id="intro"><div class="card"><div class="emoji">🏙️</div><h1>BUILD<br>CITY</h1><p>Построй большой живой город! Выполняй бесконечные задания, повышай уровень, открывай новые здания: школы, больницы, полицию, стадионы, университеты и фабрики. Получай награды и развивай свою империю.</p><p style="color:#83dcb4;font-size:11px">БЕСКОНЕЧНЫЕ УРОВНИ · МИССИИ · РАЗВИТИЕ ГОРОДА</p><button id="start">НАЧАТЬ СТРОИТЕЛЬСТВО →</button></div></div>
+<button class="item active" data-type="house"><b>🏠</b>Дом · 800</button><button class="item" data-type="tower"><b>🏢</b>Башня · 2200</button><button class="item" data-type="office"><b>🏬</b>Офис · 1800</button><button class="item" data-type="road"><b>🛣️</b>Дорога · 120</button><button class="item" data-type="park"><b>🌳</b>Парк · 500</button><button class="item" data-type="shop"><b>🏪</b>Магазин · 950</button><button class="item" data-type="school"><b>🏫</b>Школа · 1400</button><button class="item" data-type="hospital"><b>🏥</b>Больница · 2400</button><button class="item" data-type="factory"><b>🏭</b>Фабрика · 2600</button><button class="item" data-type="station"><b>🚉</b>Вокзал · 4200</button><button class="item" data-type="monument"><b>🏛️</b>Памятник · 1800</button><button class="item" data-type="lake"><b>💧</b>Озеро · 700</button></div>
+<div id="move"><button class="mv" id="up">▲</button><button class="mv" id="down">▼</button><button class="mv" id="left">◀</button><button class="mv" id="rightmove">▶</button></div>
+<div id="panel" class="panel"><h3>📊 ГОРОДСКАЯ СТАТИСТИКА</h3><p id="info"></p><button class="action" id="taxminus">− НАЛОГ</button><button class="action" id="taxplus">+ НАЛОГ</button><button class="action" id="closepanel">ЗАКРЫТЬ</button></div>
+<div id="toast"></div>
+<div id="intro"><div class="card"><div class="emoji">🌄🏙️</div><h1>BUILD<br>CITY</h1><p>Создай собственный живой мир: зелёные долины, горы, озёра, дороги и архитектуру разных цивилизаций. Строй город, развивай экономику и исследуй улицы.</p><p style="color:#8de9bd;font-size:10px;font-weight:900;letter-spacing:1px">ОТКРЫТЫЙ 3D МИР · СТРОИТЕЛЬСТВО · РАЗВИТИЕ</p><button id="start">ВОЙТИ В МОЙ МИР →</button></div></div>
 <script type="module">
 import * as THREE from 'three';
-const mount=document.querySelector('#world');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dc7d5);scene.fog=new THREE.Fog(0x9dc7d5,85,190);
-const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);camera.position.set(48,58,65);camera.lookAt(0,0,0);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe9f8ff,0x53634b,2));const sun=new THREE.DirectionalLight(0xffedce,2.3);sun.position.set(-35,65,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-110;sun.shadow.camera.right=110;sun.shadow.camera.top=110;sun.shadow.camera.bottom=-110;scene.add(sun);
-const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const mats={grass:mat(0x7da65e),grid:mat(0xffffff,.9),road:mat(0x424b50),line:mat(0xe6d58a),side:mat(0xc5c5b6),glass:mat(0x83b9c9,.24,.22),roof:mat(0x59666a),leaf:mat(0x34774a),trunk:mat(0x765037)};
-
-// Натуральная поверхность: процедурная текстура почвы с тысячами травинок и цветовых оттенков.
-function makeGroundTexture(){
- const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
- const ctx=canvas.getContext('2d');ctx.fillStyle='#628b45';ctx.fillRect(0,0,512,512);
- for(let i=0;i<19000;i++){
-  const x=Math.random()*512,y=Math.random()*512;
-  const hue=82+Math.random()*34,sat=24+Math.random()*35,light=25+Math.random()*25;
-  ctx.fillStyle='hsla('+hue+','+sat+'%,'+light+'%, '+(.18+Math.random()*.48)+')';
-  ctx.beginPath();ctx.ellipse(x,y,Math.random()*2.4+.35,Math.random()*1.2+.25,Math.random()*3,0,Math.PI*2);ctx.fill();
- }
- for(let i=0;i<1900;i++){
-  const x=Math.random()*512,y=Math.random()*512;
-  ctx.strokeStyle=Math.random()>.5?'rgba(174,190,99,.48)':'rgba(37,76,35,.5)';
-  ctx.lineWidth=.7+Math.random()*1.1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(Math.random()-.5)*3,y-2-Math.random()*5);ctx.stroke();
- }
- const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(30,30);tex.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+const $=s=>document.querySelector(s), scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9dc7d5);scene.fog=new THREE.Fog(0x9dc7d5,115,280);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,600);
+let target=new THREE.Vector3(0,0,0),yaw=.72,pitch=.72,dist=105,explore=false,day=true,selected='house',style='modern',money=18000,tax=10,level=1,xp=0,population=0,buildings=[],roads=[],walkers=[],cars=[],soundOn=true;
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;$('#world').appendChild(renderer.domElement);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const M={grass:mat(0x6e9854,1),road:mat(0x343d40,1),side:mat(0xbab9a5),line:mat(0xf3e2a3),glass:mat(0x80b6c5,.25,.25),leaf:mat(0x3f814b),trunk:mat(0x765038),white:mat(0xe9e2cf),gold:mat(0xc49a51,.4,.55),dark:mat(0x303b3d)};
+scene.add(new THREE.HemisphereLight(0xe9f7ff,0x53634a,1.7));
+const sun=new THREE.DirectionalLight(0xffedcf,2.2);sun.position.set(-70,110,65);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-130;sun.shadow.camera.right=130;sun.shadow.camera.top=130;sun.shadow.camera.bottom=-130;scene.add(sun);
+function height(x,z){return Math.sin(x*.035)*1.4+Math.cos(z*.031)*1.2+Math.sin((x+z)*.018)*2.1+Math.cos(x*.012-z*.02)*1.4}
+function terrain(){const n=100,size=240,g=new THREE.PlaneGeometry(size,size,n,n),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=-p.getY(i);p.setZ(i,height(x,z));}g.computeVertexNormals();const mesh=new THREE.Mesh(g,M.grass);mesh.rotation.x=-Math.PI/2;mesh.receiveShadow=true;scene.add(mesh)}
+terrain();
+function addHills(){for(let i=0;i<44;i++){const a=i/44*Math.PI*2,r=150+(i%5)*9,s=14+(i*13%24),h=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),mat(i%3===0?0x6b8959:0x78945f,1));h.scale.set(s*1.3,s*.55,s*.85);h.position.set(Math.cos(a)*r,s*.16,Math.sin(a)*r);h.receiveShadow=true;scene.add(h)}}
+addHills();
+function tree(x,z,scale=1){const g=new THREE.Group(),y=height(x,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*scale,.28*scale,2.5*scale,7),M.trunk);trunk.position.y=1.25*scale;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.25-i*.12)*scale,1),mat([0x347348,0x438651,0x5a9658][i],1));crown.position.set((i-1)*.38*scale,(2.45+i*.55)*scale,((i%2)*.45-.2)*scale);crown.castShadow=true;g.add(crown)}g.position.set(x,y,z);scene.add(g);return g}
+for(let i=0;i<230;i++){let x=(Math.random()-.5)*210,z=(Math.random()-.5)*210;if(Math.abs(x)<19&&Math.abs(z)<19)continue;if(Math.random()>.35)tree(x,z,.65+Math.random()*.75)}
+function building(type,x,z,arch=style){const group=new THREE.Group(),y=height(x,z);let w=8,d=8,h=7,color=0xd7cbb3;if(type==='house'){w=7;d=7;h=6;color=0xe0d5bd}else if(type==='tower'){w=8;d=8;h=24;color=0x91aeb4}else if(type==='office'){w=9;d=8;h=16;color=0x9cb9c0}else if(type==='shop'){w=8;d=7;h=6;color=0xd7c39d}else if(type==='school'||type==='hospital'){w=13;d=10;h=9;color=0xe5dfca}else if(type==='factory'){w=14;d=12;h=8;color=0xaaa99d}else if(type==='station'){w=16;d=11;h=9;color=0xe1d3b7}else if(type==='monument'){w=7;d=7;h=15;color=0xd5c29a}
+const base=new THREE.Mesh(new THREE.BoxGeometry(w,.65,d),mat(0x9b9787));base.position.y=.32;base.castShadow=true;group.add(base);
+if(type==='park'){const lawn=new THREE.Mesh(new THREE.BoxGeometry(9,.22,9),mat(0x4f984e));lawn.position.y=.55;group.add(lawn);for(let i=0;i<5;i++)tree(x+(Math.random()-.5)*7,z+(Math.random()-.5)*7,.6);const path=new THREE.Mesh(new THREE.BoxGeometry(1,.1,9),M.side);path.position.y=.72;group.add(path)}
+else if(type==='lake'){const water=new THREE.Mesh(new THREE.CircleGeometry(6,40),new THREE.MeshStandardMaterial({color:0x3c9eb4,roughness:.2,metalness:.15,transparent:true,opacity:.9}));water.rotation.x=-Math.PI/2;water.position.y=.7;group.add(water)}
+else if(type==='monument'){const pl=new THREE.Mesh(new THREE.BoxGeometry(5,1.2,5),M.white);pl.position.y=1;group.add(pl);const col=new THREE.Mesh(new THREE.CylinderGeometry(1.2,.8,10,12),M.gold);col.position.y=6.5;group.add(col);const cap=new THREE.Mesh(new THREE.SphereGeometry(1.7,12,10),M.gold);cap.position.y=12;group.add(cap)}
+else{
+ const body=new THREE.Mesh(new THREE.BoxGeometry(w-.5,h,d-.5),mat(color,.7));body.position.y=.65+h/2;body.castShadow=true;body.receiveShadow=true;group.add(body);
+ const trim=arch==='greek'?0xe8dfc9:arch==='persian'?0x39a9a1:arch==='victorian'?0xeee0c6:arch==='japanese'?0x4b3430:arch==='tajik'?0x4c9a91:0x4d6c70;
+ const roofY=.7+h;
+ if(arch==='greek'||arch==='victorian'||arch==='tajik'){const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.76,2.4,4),mat(arch==='greek'?0xc8b89a:arch==='tajik'?0x397d78:0x48505a));roof.rotation.y=Math.PI/4;roof.position.y=roofY+1.1;group.add(roof)}
+ else if(arch==='persian'){const dome=new THREE.Mesh(new THREE.SphereGeometry(w*.37,18,12,0,Math.PI*2,0,Math.PI/2),mat(0x299a91,.35,.3));dome.position.y=roofY;group.add(dome);const fin=new THREE.Mesh(new THREE.ConeGeometry(.28,1.8,8),M.gold);fin.position.y=roofY+w*.38+.7;group.add(fin)}
+ else if(arch==='japanese'){const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.85,2,4),mat(0x3d3330));roof.scale.z=1.3;roof.rotation.y=Math.PI/4;roof.position.y=roofY+1;group.add(roof);const eave=new THREE.Mesh(new THREE.BoxGeometry(w+2,.25,d+2),mat(0x453630));eave.position.y=roofY-.1;group.add(eave)}
+ else {const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.7,.5,d+.7),mat(0x465a60));roof.position.y=roofY+.2;group.add(roof)}
+ const cornice=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.32,d+.35),mat(trim));cornice.position.y=roofY-.25;group.add(cornice);
+ // Recessed-looking window bays with frames, doors and facade rhythm.
+ const rows=Math.max(1,Math.floor((h-2)/3)),cols=Math.max(2,Math.floor(w/2.2));
+ for(let row=0;row<rows;row++)for(let c=0;c<cols;c++){const wx=-w/2+1.2+c*((w-2.4)/(cols-1)),wy=1.8+row*2.55;if(wy>h-.5)continue;const frame=new THREE.Mesh(new THREE.BoxGeometry(.95,1.35,.18),mat(trim));frame.position.set(wx,wy,-d/2-.08);group.add(frame);const pane=new THREE.Mesh(new THREE.BoxGeometry(.69,1.08,.08),M.glass);pane.position.set(wx,wy,-d/2-.19);group.add(pane);const mullion=new THREE.Mesh(new THREE.BoxGeometry(.07,1.12,.05),M.white);mullion.position.set(wx,wy,-d/2-.24);group.add(mullion)}
+ const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.2,.2),mat(arch==='persian'?0x1c716d:0x694d35));door.position.set(0,1.8,-d/2-.2);group.add(door);
+ if(arch==='greek'){for(let k=-1;k<=1;k++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,3.2,10),M.white);c.position.set(k*2,2.3,-d/2-.45);group.add(c)}}
+ if(type==='tower'||type==='office'){for(let yy=3;yy<h-1;yy+=3){const band=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.12,d+.12),mat(arch==='modern'?0x4c737d:trim));band.position.y=yy;group.add(band)}}
+ if(type==='shop'){const awning=new THREE.Mesh(new THREE.BoxGeometry(w+.3,.35,1.5),mat(0xb94f3e));awning.position.set(0,3.5,-d/2-.65);group.add(awning)}
+ if(type==='school'||type==='hospital'||type==='station'){const sign=new THREE.Mesh(new THREE.BoxGeometry(4,.8,.2),mat(type==='hospital'?0xb84c4c:0x4d8974));sign.position.set(0,h-1,-d/2-.3);group.add(sign)}
+ if(type==='factory'){const chimney=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,7,10),mat(0x77736b));chimney.position.set(w*.35,h+3,0);group.add(chimney)}
 }
-mats.grass.map=makeGroundTexture();mats.grass.color.set(0xffffff);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(480,480),mats.grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
-// Отдельные небольшие пучки травы по краям застройки, чтобы поле не выглядело пластмассовым.
-const grassGeo=new THREE.ConeGeometry(.055,.42,3);grassGeo.translate(0,.19,0);
-const grassField=new THREE.InstancedMesh(grassGeo,new THREE.MeshStandardMaterial({color:0x91ad55,roughness:1}),4200);
-const dummy=new THREE.Object3D(),grassColors=[new THREE.Color(0x7d9e49),new THREE.Color(0xa2b45d),new THREE.Color(0x547f3d),new THREE.Color(0xc0b86a)];
-for(let i=0;i<4200;i++){
- const x=(Math.random()-.5)*440,z=(Math.random()-.5)*440;
- dummy.position.set(x,-.08,z);dummy.rotation.set((Math.random()-.5)*.25,Math.random()*Math.PI*2,(Math.random()-.5)*.25);
- const s=.55+Math.random()*1.2;dummy.scale.set(s,s,s);dummy.updateMatrix();grassField.setMatrixAt(i,dummy.matrix);grassField.setColorAt(i,grassColors[Math.floor(Math.random()*grassColors.length)]);
-}
-grassField.instanceMatrix.needsUpdate=true;scene.add(grassField);
-// Неровные зелёные холмы на горизонте обрамляют игровую долину.
-const hillMat=mat(0x668b58,1);
-for(let i=0;i<28;i++){
- const a=i/28*Math.PI*2,radius=188+(i%4)*9;
- const hill=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),hillMat);
- const scale=12+(i*7%15);hill.scale.set(scale*.95,scale*.42,scale*.75);
- hill.position.set(Math.cos(a)*radius,scale*.16,Math.sin(a)*radius);hill.receiveShadow=true;scene.add(hill);
-}
-const grid=new THREE.GridHelper(480,120,0xe9f0c8,0xd6e4b8);grid.position.y=.015;grid.material.transparent=true;grid.material.opacity=.09;scene.add(grid);
-const tile=4,limit=60,occupied=new Map(),objects=[];let money=12000,selected='house',rotation=0,erase=false,started=false,architecture='modern';
-const costs={house:800,tower:2200,office:1800,park:500,road:120,power:900,water:700,school:1400,hospital:2400,fire:1600,police:1700,stadium:3200,university:3800,monument:2000,factory:2600,bus:1200,train:5200,airport:9000};
-const people={house:4,tower:18,office:12,park:0,road:0,power:0,water:0,school:0,hospital:0,fire:0,police:0,stadium:0,university:0,monument:0,factory:0,bus:2,train:15,airport:35};
-const buildingNames={house:'Дом',tower:'Башня',office:'Офис',park:'Парк',road:'Дорога',power:'Электростанция',water:'Водонапорная башня',school:'Школа',hospital:'Больница',fire:'Пожарная станция',police:'Полицейский участок',stadium:'Стадион',university:'Университет',monument:'Монумент',factory:'Фабрика',bus:'Автобусный терминал',train:'Железнодорожный вокзал',airport:'Аэропорт'};
-const incomeRate={house:12,tower:55,office:42,park:2,road:0,power:0,water:0,school:5,hospital:7,fire:4,police:4,stadium:15,university:18,monument:3,factory:38,bus:18,train:65,airport:120};let taxRate=10,worldIndex=0,worldModes=['☀️ ДЕНЬ · ЛЕТО','🌙 НОЧЬ · ЛЕТО','🌧 ДОЖДЬ','❄️ ЗИМА','🍂 ОСЕНЬ','🌸 ВЕСНА'];const traffic=[],walkers=[],weatherParticles=[];let cityRank='Посёлок';
-let xp=0,level=1,missionIndex=0,missionProgress=0;
-const missions=[{type:'house',goal:3},{type:'road',goal:5},{type:'park',goal:2},{type:'office',goal:2},{type:'school',goal:1},{type:'hospital',goal:1},{type:'factory',goal:2},{type:'stadium',goal:1},{type:'monument',goal:2},{type:'tower',goal:2},{type:'university',goal:1},{type:'fire',goal:1},{type:'police',goal:1}];
-function currentMission(){return missions[missionIndex%missions.length]}
-function updateProgress(){const m=currentMission();document.querySelector('#level').textContent='УРОВЕНЬ '+level;document.querySelector('#mission').textContent='Построй: '+buildingNames[m.type]+' × '+m.goal;document.querySelector('#missioncount').textContent=missionProgress+'/'+m.goal;document.querySelector('#xpfill').style.width=(xp%100)+'%'}
-function gainProgress(type){xp+=25;if(xp>=100){xp-=100;level++;const reward=500+level*150;money+=reward;toast('🎉 Уровень '+level+'! Награда '+reward+' монет')};const m=currentMission();if(type===m.type){missionProgress++;if(missionProgress>=m.goal){missionIndex++;missionProgress=0;money+=800+level*100;toast('🏆 Задание выполнено! Награда получена')}}updateProgress();updateStats()}
-function key(x,z){return x+','+z}function worldPos(x,z){return new THREE.Vector3(x*tile,0,z*tile)}
-function addBox(parent,x,y,z,w,h,d,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function makeTree(parent,x,z,s=1){addBox(parent,x,.8*s,z,.3*s,1.6*s,.3*s,mats.trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.95*s,1),mats.leaf);crown.position.set(x,2*s,z);crown.castShadow=true;parent.add(crown)}
-function createBuilding(type,x,z,rot=0){
- const g=new THREE.Group();g.position.set(x*tile,0,z*tile);g.rotation.y=rot;scene.add(g);
- const wall=[mat(0xe0cdb1),mat(0xc7d8d8),mat(0xd7d5c8),mat(0xc6c1b5)][Math.abs(x*7+z*11)%4];
- if(type==='road'){addBox(g,0,.06,0,3.95,.12,3.95,mats.road);addBox(g,0,.13,0,.12,.015,3.6,mats.line)}
- if(type==='house'){
-  addBox(g,0,1.45,0,2.8,2.9,2.8,wall);
-  for(let sx of [-.82,.82]){addBox(g,sx,1.7,1.42,.58,.82,.06,mats.glass);addBox(g,sx,1.7,-1.42,.58,.82,.06,mats.glass)}
-  addBox(g,0,.72,1.43,.66,1.44,.09,mat(0x674632));
-  if(architecture==='victorian'){
-   addBox(g,0,3.05,0,3.2,.3,3.2,mat(0x57464a));const roof=new THREE.Mesh(new THREE.ConeGeometry(2.25,2.2,4),mat(0x713e3c));roof.rotation.y=Math.PI/4;roof.position.y=4.15;g.add(roof);
-   for(let sx of [-1,1]){addBox(g,sx*1.05,2.7,1.48,.14,1.9,.14,mat(0xeee1c9));addBox(g,sx*1.05,3.7,1.48,.9,.12,.18,mat(0xe8d4b4))}
-   addBox(g,-.78,4.05,-.35,.65,1.25,.65,wall);addBox(g,-.78,4.75,-.35,.8,.18,.8,mat(0x713e3c));
-  }else if(architecture==='greek'){
-   addBox(g,0,3.05,0,3.4,.35,3.4,mat(0xf0e4c8));addBox(g,0,3.55,0,3.15,.7,3.15,mat(0xe8dcc0));
-   for(let sx of [-1.15,-.38,.38,1.15]){const col=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,2.2,12),mat(0xf8edda));col.position.set(sx,1.9,1.55);g.add(col);addBox(g,sx,3.03,1.55,.38,.15,.38,mat(0xf8edda))}
-   const ped=new THREE.Mesh(new THREE.CylinderGeometry(0,1.55,.8,3),mat(0xf0e4c8));ped.rotation.y=Math.PI/2;ped.position.set(0,4.05,0);g.add(ped);
-  }else if(architecture==='persian'){
-   addBox(g,0,3.05,0,3.4,.35,3.4,mat(0x2a8d91));addBox(g,0,3.35,0,3.15,.35,3.15,mat(0xf0d7a0));
-   const dome=new THREE.Mesh(new THREE.SphereGeometry(1.55,20,12,0,Math.PI*2,0,Math.PI/2),mat(0x168c91));dome.position.y=3.55;g.add(dome);
-   for(let sx of [-1,1]){addBox(g,sx*1.42,1.55,1.43,.22,2.25,.22,mat(0x1b8e91));addBox(g,sx*1.42,2.72,1.43,.55,.16,.32,mat(0xe6c68c))}
-   addBox(g,0,2.05,1.46,.8,1.7,.08,mat(0x167b80));
-  }else{const roofColor=architecture==='japanese'?0x493b35:architecture==='tajik'?0x2d8585:0x657985;addBox(g,0,3.08,0,3.5,.3,3.5,mat(roofColor));if(architecture==='japanese'){const roof=new THREE.Mesh(new THREE.ConeGeometry(2.35,1.15,4),mat(0x493b35));roof.rotation.y=Math.PI/4;roof.position.y=3.8;g.add(roof);for(let sx of [-1,1])addBox(g,sx*1.35,1.8,1.5,.18,2.5,.18,mat(0x8c5540))}else if(architecture==='tajik'){const dome=new THREE.Mesh(new THREE.SphereGeometry(1.25,20,12,0,Math.PI*2,0,Math.PI/2),mat(0x1b9995));dome.position.y=3.2;g.add(dome);addBox(g,0,2.0,1.5,.8,1.5,.08,mat(0x176d72))}else{addBox(g,0,3.65,0,3.1,.65,3.1,mat(0x657985));addBox(g,0,4.05,0,2.5,.2,2.5,mats.glass)}}
- }
- if(type==='tower'||type==='office'){
- const h=type==='tower'?13:8,w=type==='tower'?2.8:3.3;addBox(g,0,h/2,0,w,h,w,wall);
- for(let y=1.2;y<h;y+=1.5){for(let s of [-1,1]){addBox(g,s*(w/2+.025),y,0,.06,.7,w*.78,mats.glass);addBox(g,0,y,s*(w/2+.025),w*.78,.7,.06,mats.glass)}}
- if(architecture==='victorian'){
-  addBox(g,0,h+.18,0,w+.7,.38,w+.7,mat(0x4e4146));for(let sx of [-1,1]){addBox(g,sx*(w/2+.2),h-.3,0,.18,.8,.18,mat(0xe5d4b8));addBox(g,sx*(w/2+.2),h+.2,0,.55,.15,.55,mat(0x7a4840))}
-  const cap=new THREE.Mesh(new THREE.ConeGeometry(w*.75,2,4),mat(0x713e3c));cap.position.y=h+1.3;cap.rotation.y=Math.PI/4;g.add(cap);
- }else if(architecture==='greek'){
-  addBox(g,0,h+.2,0,w+.6,.35,w+.6,mat(0xf2e5c9));for(let sx of [-1,1])for(let sz of [-1,1]){const col=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,1.2,10),mat(0xf7ecd8));col.position.set(sx*(w/2+.18),h+.8,sz*(w/2+.18));g.add(col)}
-  addBox(g,0,h+1.5,0,w+.8,.25,w+.8,mat(0xf2e5c9));
- }else{
-  addBox(g,0,h+.2,0,w+.4,.35,w+.4,mat(0x168c91));const dome=new THREE.Mesh(new THREE.SphereGeometry(w*.58,20,12,0,Math.PI*2,0,Math.PI/2),mat(0x168c91));dome.position.y=h+.38;g.add(dome);
-  for(let sx of [-1,1]){const arch=new THREE.Mesh(new THREE.TorusGeometry(.45,.12,8,16,Math.PI),mat(0xe6c68c));arch.position.set(sx*(w/2+.08),h*.55,w/2+.08);g.add(arch)}
- }
- if(type==='tower')addBox(g,0,h+2,0,.25,1.3,.25,mat(0xd4b36a));
-}
- if(type==='park'){addBox(g,0,.12,0,3.8,.24,3.8,mat(0x5b9b50));makeTree(g,-1,-1,.75);makeTree(g,1,-.8,.8);makeTree(g,.3,1,.72);const bench=mat(0x9b7049);addBox(g,0,.45,0,1.25,.12,.4,bench);addBox(g,0,.65,-.16,1.25,.35,.1,bench)}
- if(type==='power'){addBox(g,0,.9,0,2.5,1.8,2.5,mat(0x9babb0));addBox(g,0,2,0,1.4,.3,1.4,mat(0xe6c85b));for(let s of [-1,1])addBox(g,s*.9,2.7,0,.12,1.5,.12,mat(0x626c70))}
- if(type==='water'){addBox(g,0,.8,0,2.7,1.6,2.7,mat(0x7eabb7));const tank=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,1.6,12),mat(0x6ba6bd));tank.position.y=2.2;g.add(tank)}
- if(type==='school'||type==='hospital'||type==='fire'||type==='police'||type==='university'){
-  const colors={school:0xe5c879,hospital:0xe8e8df,fire:0xc85b43,police:0x6688ad,university:0xd7c4a0};
-  addBox(g,0,1.7,0,3.3,3.4,3.2,mat(colors[type]));addBox(g,0,3.55,0,3.5,.3,3.4,mat(0x4b5860));
-  for(let sx of [-1,0,1]){addBox(g,sx*.9,2,1.63,.48,.85,.06,mats.glass)}
-  addBox(g,0,.85,1.66,.65,1.7,.1,mat(0x674632));
-  if(type==='school'||type==='university'){const roof=new THREE.Mesh(new THREE.ConeGeometry(1.4,1.1,4),mat(type==='school'?0x9a5541:0x4e6279));roof.position.y=4.25;roof.rotation.y=Math.PI/4;g.add(roof)}
-  if(type==='hospital')addBox(g,0,3.9,1.7,.35,1.25,.12,mat(0xd84b4b));
-  if(type==='hospital')addBox(g,0,3.9,1.7,1.25,.35,.12,mat(0xd84b4b));
-  if(type==='fire')addBox(g,0,3.9,1.7,1.1,.45,.12,mat(0xffd15c));
-  if(type==='police')addBox(g,0,3.9,1.7,.9,.45,.12,mat(0x244c8d));
- }
- if(type==='stadium'){const base=new THREE.Mesh(new THREE.CylinderGeometry(2,2.2,1.1,20),mat(0x9d9d91));base.position.y=.55;g.add(base);const field=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.45,.08,24),mat(0x4c9853));field.position.y=1.13;g.add(field);for(let i=0;i<12;i++){const seat=addBox(g,Math.cos(i*Math.PI/6)*1.7,1.1,Math.sin(i*Math.PI/6)*1.7,.35,.25,.35,mat(0xd7b65b))}}
- if(type==='monument'){addBox(g,0,.35,0,2.8,.7,2.8,mat(0xbab4a4));const pl=new THREE.Mesh(new THREE.CylinderGeometry(.35,.6,3.8,8),mat(0xe0d6bf));pl.position.y=2.5;g.add(pl);const orb=new THREE.Mesh(new THREE.SphereGeometry(.65,16,12),mat(0xd8b55f));orb.position.y=4.65;g.add(orb)}
- if(type==='factory'){addBox(g,0,1.3,0,3.4,2.6,3.2,mat(0x9ca6a9));addBox(g,0,2.7,0,3.6,.25,3.4,mat(0x59666a));for(let sx of [-1,1]){const chimney=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,3.4,10),mat(0x9a6656));chimney.position.set(sx*1.1,4.2,-.8);g.add(chimney)}for(let sx of [-1,1])addBox(g,sx*.85,1.3,1.63,.65,.85,.06,mats.glass)}
- if(type==='bus'||type==='train'||type==='airport'){const col=type==='bus'?0x3f9b78:type==='train'?0x627eaa:0xb9c6ce;addBox(g,0,1.3,0,3.5,2.6,3.5,mat(col));addBox(g,0,2.7,0,3.7,.25,3.7,mat(0x46535a));for(let sx of [-1,1])addBox(g,sx*.9,1.6,1.78,.7,.9,.06,mats.glass);if(type==='airport'){addBox(g,1.1,4,-.8,.8,5,.8,mat(0xe5e8e7));addBox(g,1.1,6.6,-.8,1.1,.45,1.1,mats.glass)}if(type==='train')addBox(g,0,3.2,0,2.1,.5,2.1,mat(0xe2e0d6))}
-
- // Архитектурная отделка: цоколь, карнизы, выразительные фасады и силуэты крыш.
- if(type!=='road'&&type!=='park'&&type!=='bus'){
-  const stone=architecture==='greek'?mat(0xf4e8cf):architecture==='persian'||architecture==='tajik'?mat(0xd7b77d):architecture==='victorian'?mat(0xe8d7bd):mat(0x9fb7bf);
-  const accent=architecture==='persian'||architecture==='tajik'?mat(0x168f91):architecture==='victorian'?mat(0x70464a):architecture==='greek'?mat(0xe5d4b2):mat(0x4e7888);
-  if(type==='house'){
-   // Небольшой выступающий цоколь и фасадные наличники.
-   addBox(g,0,.18,0,3.02,.28,3.02,stone);
-   addBox(g,0,2.92,0,3.08,.16,3.08,stone);
-   for(const sx of [-1,1])for(const sz of [-1,1])addBox(g,sx*1.36,1.55,sz*1.36,.12,2.55,.12,accent);
-   if(architecture==='modern'){
-    addBox(g,0,3.35,0,3.15,.18,3.15,mat(0xdce8e8));
-    addBox(g,0,3.53,0,2.75,.12,2.75,mat(0x496b79));
-    for(const sx of [-1,1])addBox(g,sx*.82,2.75,1.51,.72,.12,.12,stone);
-   }else if(architecture==='victorian'){
-    const dormer=new THREE.Mesh(new THREE.ConeGeometry(.72,.9,4),mat(0x713e3c));dormer.position.set(.82,4.0,-.35);dormer.rotation.y=Math.PI/4;g.add(dormer);
-    addBox(g,.82,3.85,-.35,.42,.72,.12,mats.glass);
-    addBox(g,0,4.92,0,.18,.8,.18,accent);
-   }else if(architecture==='greek'){
-    const pediment=new THREE.Mesh(new THREE.CylinderGeometry(0,1.62,.72,3),stone);pediment.rotation.y=Math.PI/2;pediment.position.set(0,3.72,0);g.add(pediment);
-    addBox(g,0,3.35,1.58,3.1,.14,.18,accent);
-   }else if(architecture==='persian'||architecture==='tajik'){
-    const finial=new THREE.Mesh(new THREE.ConeGeometry(.16,.7,8),mat(0xd9b45f));finial.position.set(0,5.05,0);g.add(finial);
-    for(const sx of [-1,1]){const arch=new THREE.Mesh(new THREE.TorusGeometry(.36,.075,8,20,Math.PI),stone);arch.position.set(sx*.78,2.1,1.49);g.add(arch)}
-   }else if(architecture==='japanese'){
-    addBox(g,0,3.72,0,3.9,.16,3.9,mat(0x493b35));
-    for(const sx of [-1,1])addBox(g,sx*1.25,2.25,1.52,.12,1.6,.12,mat(0x8c5540));
-   }
-  }
-  if(type==='tower'||type==='office'){
-   const w=type==='tower'?2.8:3.3,h=type==='tower'?13:8;
-   addBox(g,0,.2,0,w+.28,.35,w+.28,stone);
-   addBox(g,0,h+.38,0,w+.52,.18,w+.52,accent);
-   for(const sx of [-1,1])for(const sz of [-1,1]){
-    addBox(g,sx*(w/2+.045),h*.52,sz*(w/2+.045),.12,h*.94,.12,stone);
-   }
-   if(architecture==='modern'){
-    addBox(g,0,h+.72,0,w*.72,.38,w*.72,mat(0x8fc5d0,.2,.35));
-    addBox(g,0,h+.96,0,w*.82,.1,w*.82,mat(0xd5e5e8));
-   }else if(architecture==='victorian'){
-    for(let a=0;a<4;a++){const ang=a*Math.PI/2;const fin=new THREE.Mesh(new THREE.ConeGeometry(.22,.9,4),accent);fin.position.set(Math.cos(ang)*(w/2+.2),h+.82,Math.sin(ang)*(w/2+.2));g.add(fin)}
-   }else if(architecture==='greek'){
-    for(let sx of [-1,1])for(let sz of [-1,1]){const cap=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.16,12),stone);cap.position.set(sx*(w/2+.18),h+.12,sz*(w/2+.18));g.add(cap)}
-   }else{
-    const crown=new THREE.Mesh(new THREE.SphereGeometry(w*.38,18,10,0,Math.PI*2,0,Math.PI/2),accent);crown.position.y=h+.48;g.add(crown);
-    const tip=new THREE.Mesh(new THREE.ConeGeometry(.13,.8,8),mat(0xe5c16b));tip.position.y=h+1.65;g.add(tip);
-   }
-   if(type==='office')for(let y=2.1;y<h;y+=2.2)addBox(g,0,y,w/2+.055,w*.86,.1,.1,stone);
-  }
-  if(['school','hospital','fire','police','university','factory','train','airport'].includes(type)){
-   addBox(g,0,.18,0,3.7,.28,3.65,stone);
-   addBox(g,0,3.55,1.72,3.55,.13,.14,accent);
-   for(const sx of [-1,1])addBox(g,sx*1.55,1.8,1.66,.12,2.65,.12,stone);
-   if(type==='school'||type==='university'){
-    addBox(g,0,4.35,0,2.25,.18,2.25,stone);
-    const flag=new THREE.Mesh(new THREE.ConeGeometry(.12,.65,4),accent);flag.position.set(0,4.8,0);g.add(flag);
-   }
-  }
- }
-
- return g;
-}
-const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
-const preview=new THREE.Mesh(new THREE.BoxGeometry(3.7,.08,3.7),new THREE.MeshBasicMaterial({color:0x54ffae,transparent:true,opacity:.3,depthWrite:false}));preview.position.y=.08;scene.add(preview);
-function updateStats(){const pop=objects.reduce((a,o)=>a+people[o.type],0);document.querySelector('#money').textContent=money.toLocaleString('ru-RU');document.querySelector('#count').textContent=objects.length;document.querySelector('#people').textContent=pop;const rank=level>=30?'Мегаполис':level>=20?'Столица':level>=12?'Большой город':level>=6?'Город':'Посёлок';if(rank!==cityRank){cityRank=rank;toast('🏙 Новый статус: '+rank)}updateProgress()}
-let audioCtx=null,soundOn=true,musicTimer=null;
-function tone(freq=440,duration=.12,wave='sine',volume=.035){if(!soundOn)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),v=audioCtx.createGain();o.type=wave;o.frequency.value=freq;v.gain.setValueAtTime(volume,audioCtx.currentTime);v.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(v);v.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}}
-function soundBuild(){tone(520,.12,'triangle');setTimeout(()=>tone(780,.16,'triangle'),90);setTimeout(()=>tone(1040,.2,'sine'),180)}
-function startMusic(){if(!soundOn||musicTimer)return;const notes=[196,246.9,293.7,246.9,220,261.6,329.6,261.6];let i=0;musicTimer=setInterval(()=>{if(soundOn)tone(notes[i++%notes.length],.48,'sine',.009)},650)}
-function toast(s){const e=document.querySelector('#toast');e.textContent=s;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1700)}
-function choose(t){selected=t;erase=false;document.querySelectorAll('.item').forEach(b=>b.classList.toggle('active',b.dataset.type===t));document.querySelector('#hint').textContent='Выбрано: '+buildingNames[t]+' · коснись свободного участка'}
-document.querySelectorAll('.item').forEach(b=>b.onclick=()=>choose(b.dataset.type));document.querySelectorAll('.stylebtn').forEach(b=>b.onclick=()=>{architecture=b.dataset.style;document.querySelectorAll('.stylebtn').forEach(x=>x.classList.toggle('active',x===b));toast('Стиль: '+b.textContent.trim())});
-function pointerToTile(e){const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);if(raycaster.ray.intersectPlane(plane,hit)){const x=Math.round(hit.x/tile),z=Math.round(hit.z/tile);return {x,z}}return null}
-function updatePreview(e){const p=pointerToTile(e);if(!p||Math.abs(p.x)>limit||Math.abs(p.z)>limit){preview.visible=false;return}preview.visible=true;preview.position.set(p.x*tile,.08,p.z*tile);preview.material.color.set(occupied.has(key(p.x,p.z))?0xff5555:0x54ffae)}
-let lastTouch=null,dragging=false,moved=false;
-renderer.domElement.addEventListener('pointerdown',e=>{if(!started)return;lastTouch={x:e.clientX,y:e.clientY};dragging=true;moved=false;renderer.domElement.setPointerCapture(e.pointerId)});
-renderer.domElement.addEventListener('pointermove',e=>{if(!started)return;if(dragging&&lastTouch){const dx=e.clientX-lastTouch.x,dy=e.clientY-lastTouch.y;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(moved){camera.position.x-=dx*.055;camera.position.z-=dy*.055;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-100,100);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-100,100);lastTouch={x:e.clientX,y:e.clientY}}}updatePreview(e)});
-renderer.domElement.addEventListener('pointerup',e=>{if(!started)return;dragging=false;if(moved)return;const p=pointerToTile(e);if(!p||Math.abs(p.x)>limit||Math.abs(p.z)>limit)return;const k=key(p.x,p.z),old=occupied.get(k);if(erase){if(old){scene.remove(old.mesh);occupied.delete(k);const i=objects.indexOf(old);if(i>=0)objects.splice(i,1);money+=Math.floor(costs[old.type]*.35);updateStats();toast('Объект убран · часть средств возвращена')}else toast('Здесь пусто');return}if(old){toast('Этот участок уже занят');return}const cost=costs[selected];if(money<cost){toast('Недостаточно денег!');return}const mesh=createBuilding(selected,p.x,p.z,rotation);const item={x:p.x,z:p.z,type:selected,mesh};occupied.set(k,item);objects.push(item);money-=cost;gainProgress(selected);updateStats();soundBuild();toast('Построено: '+buildingNames[selected]+' · −'+cost)});
-document.querySelector('#economy').onclick=()=>{const panel=document.querySelector('#economypanel');const income=objects.reduce((n,o)=>n+(incomeRate[o.type]||0),0);document.querySelector('#econinfo').innerHTML='Население: <b>'+objects.reduce((a,o)=>a+people[o.type],0)+'</b><br>Доход за 12 секунд: <b>'+Math.floor(income*(taxRate/10))+'</b><br>Налоговая ставка: <b>'+taxRate+'%</b><br>Казна: <b>'+money.toLocaleString('ru-RU')+'</b><br>Городские расходы: <b>'+Math.round(objects.length*3)+'</b> / 12 сек';panel.style.display='block'};document.querySelector('#econclose').onclick=()=>document.querySelector('#economypanel').style.display='none';document.querySelector('#taxup').onclick=()=>{taxRate=Math.min(30,taxRate+2);document.querySelector('#economy').click()};document.querySelector('#taxdown').onclick=()=>{taxRate=Math.max(2,taxRate-2);document.querySelector('#economy').click()};function clearWeather(){for(const p of weatherParticles){scene.remove(p);p.geometry.dispose();p.material.dispose()}weatherParticles.length=0}function makeWeather(){clearWeather();if(worldIndex!==2&&worldIndex!==3)return;const snow=worldIndex===3;const geo=new THREE.BufferGeometry(),positions=[];for(let i=0;i<650;i++)positions.push((Math.random()-.5)*220,Math.random()*55+2,(Math.random()-.5)*220);geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));const cloud=new THREE.Points(geo,new THREE.PointsMaterial({color:snow?0xffffff:0xa9c9dc,size:snow?.22:.12,transparent:true,opacity:snow?.9:.65}));scene.add(cloud);weatherParticles.push(cloud)}function applyWorldMode(){const mode=worldModes[worldIndex%worldModes.length];document.querySelector('#worldmode').textContent=mode;const night=worldIndex===1,rain=worldIndex===2,winter=worldIndex===3,autumn=worldIndex===4,spring=worldIndex===5;const sky=night?0x101b38:rain?0x657b88:winter?0xc8d6dc:autumn?0xb98d68:spring?0xa9d8ce:0x9dc7d5;scene.background.setHex(sky);scene.fog.color.setHex(sky);sun.intensity=night?.28:rain?.75:1.9;mats.grass.color.setHex(winter?0xcbd4c9:autumn?0x9d8950:spring?0x82bd70:0x7da65e);sun.color.setHex(night?0x8aa6ff:0xffedce);makeWeather();toast('Режим мира: '+mode)}document.querySelector('#worldmode').onclick=()=>{worldIndex=(worldIndex+1)%worldModes.length;applyWorldMode()};function spawnTraffic(x,z){const car=new THREE.Group();addBox(car,0,.42,0,1.15,.55,2,mat([0xd95b48,0x3d78b8,0xe2bd4c,0xe7e7e7][Math.floor(Math.random()*4)]));addBox(car,0,.82,-.15,.82,.35,.9,mats.glass);car.position.set(x*tile,.02,z*tile);scene.add(car);traffic.push({mesh:car,dir:Math.random()>.5?1:-1})}function spawnWalker(x,z){const p=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.5,3,6),mat([0xe8b37c,0x4b78a8,0x8b5c9c,0xe4e2d4][Math.floor(Math.random()*4)]));p.position.set(x*tile,.42,z*tile);scene.add(p);walkers.push({mesh:p,phase:Math.random()*6.28,originX:p.position.x,originZ:p.position.z})}for(let i=0;i<18;i++)spawnTraffic(-26+i*3,2);for(let i=0;i<34;i++)spawnWalker(-24+(i%7)*7,-18+Math.floor(i/7)*8);
-document.querySelector('#sound').onclick=()=>{soundOn=!soundOn;document.querySelector('#sound').textContent=soundOn?'🔊 ЗВУК: ВКЛ':'🔇 ЗВУК: ВЫКЛ';if(soundOn){startMusic();tone(660,.15)}else{clearInterval(musicTimer);musicTimer=null}};document.querySelector('#rotate').onclick=()=>{tone(380,.08);rotation+=Math.PI/2;toast('Поворот объекта: '+Math.round(rotation*180/Math.PI)+'°')};
-document.querySelector('#bulldoze').onclick=()=>{erase=!erase;document.querySelector('#bulldoze').style.background=erase?'#a4473f':'#12232be8';toast(erase?'Режим удаления включён':'Режим строительства')};
-document.querySelector('#save').onclick=()=>{const data={money,xp,level,missionIndex,missionProgress,taxRate,worldIndex,architecture,objects:objects.map(o=>({x:o.x,z:o.z,type:o.type,rotation:o.mesh.rotation.y}))};localStorage.setItem('shohin-build-city',JSON.stringify(data));toast('Город сохранён на этом телефоне')};
-function clearCity(){for(const o of objects)scene.remove(o.mesh);objects.length=0;occupied.clear();money=12000;xp=0;level=1;missionIndex=0;missionProgress=0;updateStats()}
-document.querySelector('#reset').onclick=()=>{if(confirm('Начать новый город? Текущий город будет очищен.')){clearCity();toast('Новый пустой участок готов')}};
-function loadCity(){try{const d=JSON.parse(localStorage.getItem('shohin-build-city')||'null');if(!d)return;money=d.money??12000;xp=d.xp??0;level=d.level??1;missionIndex=d.missionIndex??0;missionProgress=d.missionProgress??0;taxRate=d.taxRate??10;worldIndex=d.worldIndex??0;architecture=d.architecture??'modern';document.querySelectorAll('.stylebtn').forEach(x=>x.classList.toggle('active',x.dataset.style===architecture));applyWorldMode();for(const o of d.objects||[]){if(occupied.has(key(o.x,o.z)))continue;const mesh=createBuilding(o.type,o.x,o.z,o.rotation||0),item={...o,mesh};occupied.set(key(o.x,o.z),item);objects.push(item)}updateStats();toast('Твой город восстановлен · уровень '+level)}catch(e){toast('Не удалось загрузить сохранение')}}
-document.querySelector('#start').onclick=()=>{started=true;audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();startMusic();tone(440,.22);document.querySelector('#intro').style.display='none';loadCity();toast('Выбери первое здание и построй свой город!')};
-let pinch=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2)pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const n=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);camera.position.multiplyScalar(pinch/n);pinch=n;camera.position.y=THREE.MathUtils.clamp(camera.position.y,24,110)}},{passive:true});
-setInterval(()=>{if(started&&objects.length){const gross=objects.reduce((n,o)=>n+(incomeRate[o.type]||0),0);const expenses=objects.length*3;const income=Math.max(0,Math.floor(gross*(taxRate/10))-expenses);if(income){money+=income;updateStats();}}},12000);let sunAngle=0;function animate(){requestAnimationFrame(animate);sunAngle+=.0008;sun.position.x=Math.cos(sunAngle)*40;sun.position.z=Math.sin(sunAngle)*40;const t=performance.now()*.00025;traffic.forEach(v=>{v.mesh.position.x+=.035*v.dir;if(v.mesh.position.x>limit*tile||v.mesh.position.x< -limit*tile)v.dir*=-1;v.mesh.rotation.y=v.dir>0?Math.PI/2:-Math.PI/2});walkers.forEach(w=>{w.mesh.position.x=w.originX+Math.sin(t+w.phase)*1.1;w.mesh.position.z=w.originZ+Math.cos(t+w.phase)*1.1});weatherParticles.forEach(p=>{const a=p.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-(worldIndex===2?.65:.12);if(y<0)y=55;a.setY(i,y);if(worldIndex===2)a.setX(i,a.getX(i)+.08)}a.needsUpdate=true});renderer.render(scene,camera)}animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
+group.position.set(x,y,z);group.userData={type,x,z,w,d};scene.add(group);buildings.push(group);return group}
+function road(x,z){const y=height(x,z);const g=new THREE.Group();const curb=new THREE.Mesh(new THREE.BoxGeometry(8,.28,8),M.side);curb.position.y=.15;g.add(curb);const asphalt=new THREE.Mesh(new THREE.BoxGeometry(7.3,.18,7.3),M.road);asphalt.position.y=.32;g.add(asphalt);const dashMat=M.line;for(let i=-2;i<=2;i++){const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.04,1.1),dashMat);dash.position.set(0,.43,i*1.4);g.add(dash)}g.position.set(x,y,z);scene.add(g);roads.push(g);return g}
+function makeCar(){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(1.6,.65,3),mat([0xc64f3f,0x3c83a0,0xe0bd58,0xe5e5dc][Math.floor(Math.random()*4)]));body.position.y=.65;g.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.25,.65,1.5),M.glass);cabin.position.set(0,1.25,-.15);g.add(cabin);const wheels=[];for(const x of [-.85,.85])for(const z of [-.9,.9]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.18,10),M.dark);w.rotation.z=Math.PI/2;w.position.set(x,.35,z);g.add(w);wheels.push(w)}g.userData.wheels=wheels;scene.add(g);return g}
+for(let i=0;i<12;i++){const c=makeCar();c.position.set(-48+i*8,height(-48+i*8,0)+.4,0);cars.push(c)}
+function person(x,z){const g=new THREE.Group(),skin=mat(0xd3a17d),shirt=mat([0x3e7895,0xb66d43,0x56845e,0x8a6d9e][Math.floor(Math.random()*4)]);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.65,3,6),shirt);body.position.y=1;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),skin);head.position.y=1.58;g.add(head);g.position.set(x,height(x,z),z);scene.add(g);g.userData={x,z,phase:Math.random()*6};walkers.push(g)}
+for(let i=0;i<20;i++)person((Math.random()-.5)*100,(Math.random()-.5)*100);
+function updateCamera(){if(explore){camera.position.set(target.x+Math.sin(yaw)*8, target.y+5,target.z+Math.cos(yaw)*8);camera.lookAt(target.x,target.y+2,target.z)}else{camera.position.set(target.x+Math.sin(yaw)*dist*Math.cos(pitch),target.y+Math.sin(pitch)*dist,target.z+Math.cos(yaw)*dist*Math.cos(pitch));camera.lookAt(target)}}
+updateCamera();
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function toast(t){$('#toast').textContent=t;$('#toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.opacity=0,1900)}
+const costs={house:800,tower:2200,office:1800,road:120,park:500,shop:950,school:1400,hospital:2400,factory:2600,station:4200,monument:1800,lake:700};
+function updateUI(){const built=buildings.length+roads.length;$('#money').textContent=Math.floor(money);$('#count').textContent=built;$('#people').textContent=population;const needed=3+level*2;$('#level').textContent='УРОВЕНЬ '+level;$('#goal').textContent='Построй '+needed+' объекта для следующего уровня';$('#goalnum').textContent=Math.min(xp,needed)+'/'+needed;$('#xpfill').style.width=(Math.min(xp,needed)/needed*100)+'%'}
+function buildAt(x,z){x=Math.round(x/8)*8;z=Math.round(z/8)*8;if(Math.abs(x)>100||Math.abs(z)>100){toast('Это край доступной территории');return}if(Math.abs(x)<12&&Math.abs(z)<12){toast('Оставим центральную площадь свободной');return}if(buildings.some(b=>Math.hypot(b.userData.x-x,b.userData.z-z)<9)||roads.some(r=>Math.hypot(r.position.x-x,r.position.z-z)<7)){toast('Это место уже занято');return}const cost=costs[selected]||500;if(money<cost){toast('Недостаточно средств');return}money-=cost;if(selected==='road')road(x,z);else building(selected,x,z);if(['house','tower','office','shop'].includes(selected))population+=selected==='house'?4:8;xp++;const needed=3+level*2;if(xp>=needed){xp=0;level++;money+=1500+level*300;toast('🎉 Новый уровень! Бонус получен')}else toast('Построено! −'+cost+' монет');updateUI();save(false)}
+function save(show=true){const data={money,level,xp,population,style,buildings:buildings.map(b=>({type:b.userData.type,x:b.userData.x,z:b.userData.z})),roads:roads.map(r=>({x:r.position.x,z:r.position.z}))};localStorage.setItem('sh_build_city_world',JSON.stringify(data));if(show)toast('Мир сохранён на телефоне')}
+function load(){try{const d=JSON.parse(localStorage.getItem('sh_build_city_world')||'null');if(!d)return;money=d.money||18000;level=d.level||1;xp=d.xp||0;population=d.population||0;style=d.style||'modern';(d.buildings||[]).forEach(b=>building(b.type,b.x,b.z,style));(d.roads||[]).forEach(r=>road(r.x,r.z));document.querySelectorAll('.style').forEach(b=>b.classList.toggle('active',b.dataset.style===style));updateUI()}catch(e){console.warn('Save load failed',e)}}
+load();
+let down=null,dragged=false;
+renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,id:e.pointerId};dragged=false;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!down||down.id!==e.pointerId)return;const dx=e.clientX-down.px,dy=e.clientY-down.py;if(Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y)>5)dragged=true;down.px=e.clientX;down.py=e.clientY;if(!explore){yaw-=dx*.006;pitch=Math.max(.25,Math.min(1.25,pitch+dy*.004));updateCamera()}});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId)return;if(!dragged&&!explore){pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(pointer,camera);const hit=ray.intersectObject(scene.children.find(o=>o.geometry&&o.geometry.type==='PlaneGeometry')||scene.children[0]);const p=new THREE.Vector3();if(ray.ray.intersectPlane(groundPlane,p))buildAt(p.x,p.z)}down=null});
+renderer.domElement.addEventListener('wheel',e=>{dist=Math.max(35,Math.min(170,dist+e.deltaY*.08));updateCamera()},{passive:true});
+let touchDistance=0;renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(touchDistance)dist=Math.max(35,Math.min(170,dist+(touchDistance-d)*.12));touchDistance=d;updateCamera()}},{passive:true});renderer.domElement.addEventListener('touchend',()=>touchDistance=0);
+document.querySelectorAll('.item').forEach(b=>b.onclick=()=>{selected=b.dataset.type;document.querySelectorAll('.item').forEach(x=>x.classList.toggle('active',x===b));toast('Выбрано: '+b.textContent.trim().replace(/\s+/g,' '))});
+document.querySelectorAll('.style').forEach(b=>b.onclick=()=>{style=b.dataset.style;document.querySelectorAll('.style').forEach(x=>x.classList.toggle('active',x===b));toast('Новая архитектура: '+b.textContent.trim());save(false)});
+$('#start').onclick=()=>$('#intro').style.display='none';
+$('#save').onclick=()=>save(true);
+$('#view').onclick=()=>{explore=!explore;$('#move').style.display=explore?'block':'none';$('#view').textContent=explore?'🏙 СТРОИТЬ':'👁 ОБЗОР';if(explore)toast('Режим исследования: двигайся кнопками');updateCamera()};
+$('#season').onclick=()=>{day=!day;scene.background=new THREE.Color(day?0x9dc7d5:0x101b36);scene.fog.color.copy(scene.background);sun.intensity=day?2.2:.35;sun.color.set(day?0xffedcf:0x9bb9ff);$('#season').textContent=day?'☀️ ДЕНЬ':'🌙 НОЧЬ';toast(day?'Наступил день':'Наступила ночь')};
+$('#sound').onclick=()=>{soundOn=!soundOn;$('#sound').textContent=soundOn?'🔊 ЗВУК':'🔇 ЗВУК';toast('Звук окружения '+(soundOn?'включён':'выключен'))};
+$('#economy').onclick=()=>{$('#info').innerHTML='Население: <b>'+population+'</b><br>Зданий и дорог: <b>'+(buildings.length+roads.length)+'</b><br>Казна: <b>'+Math.floor(money)+'</b><br>Налог: <b>'+tax+'%</b><br>Доход: <b>'+Math.floor(population*tax/10)+'</b> монет за цикл';$('#panel').style.display='block'};
+$('#closepanel').onclick=()=>$('#panel').style.display='none';
+$('#taxminus').onclick=()=>{tax=Math.max(1,tax-1);toast('Налог: '+tax+'%')};$('#taxplus').onclick=()=>{tax=Math.min(25,tax+1);toast('Налог: '+tax+'%')};
+function move(dx,dz){target.x+=dx;target.z+=dz;target.y=height(target.x,target.z);updateCamera()}
+[['up',0,-2],['down',0,2],['left',-2,0],['rightmove',2,0]].forEach(a=>{const b=$('#'+a[0]);b.addEventListener('pointerdown',e=>{e.preventDefault();move(a[1],a[2])})});
+let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now*.001;cars.forEach((c,i)=>{c.position.x+=dt*(i%2?5:-4);if(c.position.x>55)c.position.x=-55;if(c.position.x<-55)c.position.x=55;c.position.y=height(c.position.x,c.position.z)+.2});walkers.forEach((w,i)=>{w.position.x=w.userData.x+Math.sin(t*.35+w.userData.phase)*2;w.position.z=w.userData.z+Math.cos(t*.3+w.userData.phase)*2;w.position.y=height(w.position.x,w.position.z)});renderer.render(scene,camera)}
+requestAnimationFrame(animate);setInterval(()=>{money+=Math.floor(population*tax/100);updateUI()},12000);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))});
+updateUI();
 </script></body></html>
