@@ -137,13 +137,14 @@ function driveCar(car,dt,now){
  // Keep a safety buffer from other cars even at junctions.
  for(const other of cars){if(other===car)continue;const gap=Math.hypot(other.position.x-car.position.x,other.position.z-car.position.z);if(gap<3.8)targetSpeed=Math.min(targetSpeed,0.5)}
  d.speed+=Math.max(-14,Math.min(7,(targetSpeed-d.speed)*2.4))*remaining;d.speed=Math.max(0,Math.min(desired,d.speed));
+ if(d.speed<.05){remaining=0;break}
  const step=Math.min(1-d.t,d.speed*remaining/len);d.t+=step;remaining-=step*len/Math.max(d.speed,.01);
  const sideX=dz/len,sideZ=-dx/len,offset=1.05;
  const px=THREE.MathUtils.lerp(a.x+sideX*offset,b.x+sideX*offset,d.t),pz=THREE.MathUtils.lerp(a.z+sideZ*offset,b.z+sideZ*offset,d.t);
  car.position.set(px,height(px,pz)+.52,pz);
  const yaw=Math.atan2(dx,dz);car.rotation.y=THREE.MathUtils.lerp(car.rotation.y,yaw,Math.min(1,dt*7));
  d.wheels.forEach(w=>w.rotation.x-=d.speed*dt/.28);
- if(d.t>=.999){const previous=a;const current=b;const next=chooseNext(current,previous);if(!next){setCarSegment(car,previous,current);d.t=0;d.speed=0;}else setCarSegment(car,current,next)}
+ if(d.t>=.999){const previous=a;const current=b;const next=chooseNext(current,previous);if(!next){setCarSegment(car,current,previous);d.speed=0;}else setCarSegment(car,current,next)}
  }
 }
 function person(x,z){const g=new THREE.Group(),skin=mat(0xd3a17d),shirt=mat([0x3e7895,0xb66d43,0x56845e,0x8a6d9e][Math.floor(Math.random()*4)]);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.65,3,6),shirt);body.position.y=1;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),skin);head.position.y=1.58;g.add(head);g.position.set(x,height(x,z),z);scene.add(g);g.userData={x,z,phase:Math.random()*6};walkers.push(g)}
