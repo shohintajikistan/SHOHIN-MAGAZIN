@@ -110,7 +110,7 @@ $('searchBtn').onclick=()=>{term=$('search').value.trim().toLowerCase();render()
 $('openCart').onclick=openCart;$('cartTop').onclick=openCart;$('close').onclick=()=>$('modal').classList.remove('show');$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('show')});
 $('cartItems').addEventListener('click',e=>{let id=+(e.target.dataset.inc||e.target.dataset.dec);if(!id)return;cart[id]=Math.max(0,(cart[id]||0)+(e.target.dataset.inc?1:-1));if(!cart[id])delete cart[id];updateCart();openCart()});
 $('orderForm').onsubmit=e=>{e.preventDefault();if(!Object.keys(cart).length){showToast('Сначала добавьте товары');return}showToast('Заказ оформлен в демо-режиме ✓');cart={};updateCart();$('modal').classList.remove('show');e.target.reset()};
-function enter(){let i=$('intro');i.classList.add('open');setTimeout(()=>i.classList.add('hide'),2200)}$('enter').onclick=enter;setTimeout(()=>{if(!$('intro').classList.contains('hide'))enter()},1800);
+function enter(){const i=$('intro');if(i.classList.contains('open'))return;i.classList.add('open');setTimeout(()=>{i.classList.add('hide');setTimeout(()=>{const view=$('walk360');if(view&&!view.classList.contains('show'))$('open360').click()},250)},2200)}$('enter').onclick=enter;
 render();updateCart();
 // SHOHIN enhancements: persistent basket, product details and installable offline shell.
 try{const saved=JSON.parse(localStorage.getItem('shohin-cart')||'{}');cart=saved;updateCart()}catch(e){}
